@@ -39,21 +39,6 @@ TOP = IMAGES / "u-till-render-top.png"
 BOTTOM = IMAGES / "u-till-render-bottom.png"
 ISO = IMAGES / "u-till-render-iso.png"
 
-# 3D models the board references but the installed KiCad library and the local
-# (gitignored) libraries/ folder do not contain. They belong to older footprint
-# names than KiCad 10 ships. The renderer names them and keeps going; every
-# other missing model still stops the render. Delete an entry as soon as its
-# model is supplied, and add no new entries without a note here.
-KNOWN_MISSING = {
-    "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step",
-    "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XxL4020.step",
-    "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step",
-    "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step",
-    "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/WQFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm.step",
-    "ABM8-272-T3.stp",
-    "AOTA-B201610S3R3-101-T.stp",
-}
-
 # --- render settings --------------------------------------------------------
 LONG_EDGE = 1080          # largest image dimension, per user request
 TOP_RATIO = (7, 11)       # U-till is a 56 x 88 mm portrait board
@@ -212,20 +197,13 @@ def main() -> int:
         sys.stderr.write(f"render_3d: README references a missing image: {ref}\n")
 
     missing = missing_models()
-    unexpected = [m for m in missing if m not in KNOWN_MISSING]
-    known = [m for m in missing if m in KNOWN_MISSING]
-    if unexpected:
+    if missing:
         sys.stderr.write(
-            f"render_3d: {len(unexpected)} unexpected 3D model(s) missing; refusing to render.\n"
-            + "".join(f"  {m}\n" for m in unexpected[:10])
+            f"render_3d: {len(missing)} 3D model(s) missing; refusing to render.\n"
+            + "".join(f"  {m}\n" for m in missing[:10])
             + "  Rendering now would replace good images with a bare board.\n"
         )
         return 2
-    if known:
-        sys.stderr.write(
-            f"render_3d: {len(known)} known-missing 3D model(s); rendering without them.\n"
-            + "".join(f"  {m}\n" for m in known)
-        )
 
     with tempfile.TemporaryDirectory(prefix="u-till-render-") as tmp:
         tmpdir = Path(tmp)
