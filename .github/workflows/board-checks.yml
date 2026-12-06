@@ -1,0 +1,226 @@
+name: Board checks
+
+# Same setup as Lamoka1-half and Lamoka1-DEV-Brain. Why the KiCad work runs on
+# a self-hosted runner: the schematic's symbol and footprint tables point into
+# HARDWARE/Kicadfiles/u-till/libraries, which is gitignored (private component
+# sources) and removed by actions/checkout. On a GitHub-hosted runner those
+# files do not exist, so ERC/DRC and the renderer cannot produce a trustworthy
+# result. Those steps run on Cactuslab, which has the libraries.
+#
+# A fork pull request never gets the self-hosted runner: that would run
+# untrusted code with access to the private libraries. Fork PRs keep the hosted
+# render-follow check below.
+#
+# On a push the generated files are committed back with [skip ci]. On a pull
+# request the same files are regenerated and the job fails when they differ.
+#
+# U-till is mid-layout: ERC is clean, but the board has known DRC errors and
+# hundreds of unconnected pads because most of the design is not placed or
+# routed yet. CI fails only when a count rises above the baseline, so a real
+# regression is still caught. Lower the baselines as the layout progresses;
+# the full reports are uploaded so the known ones stay visible.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: board-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BOARD_DIR: HARDWARE/Kicadfiles/u-till
+  BOARD: u-till
+  IBOM_NAME: u-till
+  ERC_BASELINE: "0"
+  DRC_BASELINE: "544"        # every "; error" line, including the unconnected pads
+  UNCONNECTED_BASELINE: "499"
+
+jobs:
+  board:
+    name: KiCad checks and generated files
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, cactuslab]
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check the tools
+        run: |
+          set -euo pipefail
+          command -v kicad-cli
+          kicad-cli version
+          python3 -c "import pcbnew, PIL; print('pcbnew', pcbnew.Version(), 'Pillow ok')"
+
+      - name: Link the local KiCad libraries
+        run: |
+          set -euo pipefail
+          # The symbol and footprint tables point at ${KIPRJMOD}/libraries,
+          # which is gitignored on purpose and removed by actions/checkout.
+          # The canonical copy lives beside the working tree on this laptop.
+          src="$HOME/Flamingo&Cactus/U-till/HARDWARE/Kicadfiles/u-till/libraries"
+          dst="$BOARD_DIR/libraries"
+          if [ ! -d "$src" ]; then
+            echo "::error::KiCad library folder not found: $src"
+            exit 1
+          fi
+          rm -rf "$dst"
+          mkdir -p "$(dirname "$dst")"
+          ln -s "$src" "$dst"
+          echo "linked $dst -> $src"
+
+      - name: ERC
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          kicad-cli sch erc --severity-all --output reports/erc.rpt "$BOARD_DIR/$BOARD.kicad_sch"
+          grep -E "Found [0-9]+ violations" reports/erc.rpt || true
+          errors=$(grep -c '; error' reports/erc.rpt || true)
+          echo "ERC errors: $errors (baseline $ERC_BASELINE)"
+          if [ "$errors" -gt "$ERC_BASELINE" ]; then
+            echo "::error::ERC has new errors above the baseline."
+            grep -B2 -A6 '; error' reports/erc.rpt
+            exit 1
+          fi
+          if [ "$errors" -lt "$ERC_BASELINE" ]; then
+            echo "::warning::ERC errors are below the baseline; lower ERC_BASELINE."
+          fi
+
+      - name: DRC
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          kicad-cli pcb drc --severity-all --refill-zones --output reports/drc.rpt "$BOARD_DIR/$BOARD.kicad_pcb"
+          grep -E "Found [0-9]+ (violations|unconnected)" reports/drc.rpt || true
+          errors=$(grep -c '; error' reports/drc.rpt || true)
+          echo "DRC errors: $errors (baseline $DRC_BASELINE)"
+          if [ "$errors" -gt "$DRC_BASELINE" ]; then
+            echo "::error::DRC has new errors above the baseline."
+            grep -B2 -A6 '; error' reports/drc.rpt
+            exit 1
+          fi
+          if [ "$errors" -lt "$DRC_BASELINE" ]; then
+            echo "::warning::DRC errors are below the baseline; lower DRC_BASELINE."
+          fi
+          unconnected=$(grep -oE 'Found [0-9]+ unconnected' reports/drc.rpt | grep -oE '[0-9]+' || true)
+          unconnected=${unconnected:-0}
+          echo "Unconnected items: $unconnected (baseline $UNCONNECTED_BASELINE)"
+          if [ "$unconnected" -gt "$UNCONNECTED_BASELINE" ]; then
+            echo "::error::DRC found new unconnected items above the baseline."
+            grep -E "Found [0-9]+ unconnected" reports/drc.rpt
+            exit 1
+          fi
+          if [ "$unconnected" -lt "$UNCONNECTED_BASELINE" ]; then
+            echo "::warning::Unconnected items are below the baseline; lower UNCONNECTED_BASELINE."
+          fi
+
+      - name: Schematic render (only when the schematic changed)
+        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        run: |
+          set -euo pipefail
+          base=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          changed=1
+          if [ -n "$base" ] && [ -n "${base//0/}" ] && git cat-file -e "$base^{commit}" 2>/dev/null \
+             && ! git diff --name-only "$base"...HEAD -- '*.kicad_sch' | grep -q .; then
+            changed=0
+          fi
+          if [ "$changed" -eq 0 ] && [ -f "Build/Schematic_$BOARD.pdf" ]; then
+            echo "Schematic unchanged; keeping the committed render."
+          else
+            mkdir -p Build
+            kicad-cli sch export pdf --output "Build/Schematic_$BOARD.pdf" "$BOARD_DIR/$BOARD.kicad_sch"
+          fi
+
+      - name: 3D renders
+        # A failed ERC/DRC must not leave the published pictures stale.
+        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        run: python3 tools/render_3d.py
+
+      - name: Interactive BOM
+        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        run: |
+          set -euo pipefail
+          # actions/checkout stamps every file with the checkout time. The
+          # iBOM embeds the board file's mtime as its date, so pin it to the
+          # board's last commit; otherwise the HTML changes on every run.
+          stamp=$(git log -1 --format=%cI -- "$BOARD_DIR/$BOARD.kicad_pcb")
+          touch -d "$stamp" "$BOARD_DIR/$BOARD.kicad_pcb"
+          plugin="$RUNNER_TEMP/ibom"
+          rm -rf "$plugin"
+          git init -q "$plugin"
+          git -C "$plugin" fetch -q --depth 1 https://github.com/openscopeproject/InteractiveHtmlBom.git 363d5df487cb7d9ed34d2e4b3288683835f00dce
+          git -C "$plugin" checkout -q FETCH_HEAD
+          INTERACTIVE_HTML_BOM_NO_DISPLAY=1 python3 "$plugin/InteractiveHtmlBom/generate_interactive_bom.py" \
+            --no-browser --dest-dir BOM --name-format "$IBOM_NAME" "$BOARD_DIR/$BOARD.kicad_pcb"
+
+      - name: Commit on a push, verify on a pull request
+        # Artifacts must match the pushed board even when a check failed.
+        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        run: |
+          set -euo pipefail
+          git add -- Images Build "$BOARD_DIR/BOM/$IBOM_NAME.html"
+          if git diff --cached --quiet; then
+            echo "Generated board files are current."
+            exit 0
+          fi
+          git diff --cached --stat
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "::error::Generated board files are stale. Run the board checks locally and commit the result."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate board artifacts [skip ci]"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: board-reports
+          path: reports/*.rpt
+          if-no-files-found: warn
+
+  fork-check:
+    name: Fork PR file check
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: A board edit must include new renders
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base="$PR_BASE"
+          if [ "$EVENT" != "pull_request" ]; then base="$BEFORE"; fi
+          if [ -z "$base" ] || [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No usable base commit (first push or force push); skipping."
+            exit 0
+          fi
+          pcb=$(git diff --name-only "$base"...HEAD -- '*.kicad_pcb' | wc -l)
+          imgs=$(git diff --name-only "$base"...HEAD -- Images | wc -l)
+          echo "Board files changed: $pcb; Images changed: $imgs"
+          if [ "$pcb" -gt 0 ] && [ "$imgs" -eq 0 ]; then
+            echo "::error::A board file changed but Images/ has no new renders. Run python3 tools/render_3d.py and commit the result."
+            exit 1
+          fi
