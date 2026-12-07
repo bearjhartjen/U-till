@@ -245,22 +245,22 @@ battery connector all live here now (J1/R5/R6 were moved off Control as requeste
 | D3 | 2 | GND | `GND` |
 | D3 | 3 | I/O2 | `USB_DM` |
 | D3 | 4 | I/O2 | `USB_DM` |
-| D3 | 5 | VBUS | `VBUS` |
+| D3 | 5 | VBUS | `/Power/VBUS` |
 | D3 | 6 | I/O1 | `USB_DP` |
-| F1 | 1 | - | `VBUS` |
+| F1 | 1 | - | `/Power/VBUS` |
 | F1 | 2 | - | `/Power/VBUS_F` |
 | J1 | A1 | GND | `GND` |
-| J1 | A4 | VBUS | `VBUS` |
+| J1 | A4 | VBUS | `/Power/VBUS` |
 | J1 | A5 | CC1 | `/Power/CC1` |
 | J1 | A6 | D+ | `USB_DP` |
 | J1 | A7 | D- | `USB_DM` |
-| J1 | A9 | VBUS | `VBUS` |
+| J1 | A9 | VBUS | `/Power/VBUS` |
 | J1 | B1 | GND | `GND` |
-| J1 | B4 | VBUS | `VBUS` |
+| J1 | B4 | VBUS | `/Power/VBUS` |
 | J1 | B5 | CC2 | `/Power/CC2` |
 | J1 | B6 | D+ | `USB_DP` |
 | J1 | B7 | D- | `USB_DM` |
-| J1 | B9 | VBUS | `VBUS` |
+| J1 | B9 | VBUS | `/Power/VBUS` |
 | J1 | SH | SHIELD | `GND` |
 | J1 | A12 | GND | `GND` |
 | J1 | B12 | GND | `GND` |
@@ -424,8 +424,6 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | C11 | 2 | - | `GND` |
 | C12 | 1 | - | `/Control/DVDD` |
 | C12 | 2 | - | `GND` |
-| C13 | 1 | - | `/Control/LX_SW` |
-| C13 | 2 | - | `GND` |
 | C14 | 1 | - | `/Control/XIN` |
 | C14 | 2 | - | `GND` |
 | C15 | 1 | - | `/Control/XOUT_R` |
@@ -488,14 +486,16 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | C71 | 2 | - | `GND` |
 | C72 | 1 | - | `/Control/SD_3V3` |
 | C72 | 2 | - | `GND` |
-| D4 | 1 | K | `/Control/ESP_EN` |
-| D4 | 2 | A | `RESET` |
+| D4 | 1 | K | `/RESET` |
+| D4 | 2 | A | `/Control/ESP_EN` |
 | D5 | 1 | K1 | `/Control/SD_CLK` |
 | D5 | 2 | A | `GND` |
 | D5 | 3 | K2 | `/Control/SD_CMD` |
 | D5 | 4 | K3 | `/Control/SD_DAT0` |
 | D5 | 5 | A | `GND` |
 | D5 | 6 | K4 | `/Control/SD_CS` |
+| D6 | 1 | K | `/Power/BAT_P` |
+| D6 | 2 | A | `/Power/GATE` |
 | FB1 | 1 | - | `+3V3` |
 | FB1 | 2 | - | `/Control/3V3A` |
 | J3 | 1 | Pin_1 | `+3V3` |
@@ -935,8 +935,10 @@ Only these nets cross sheet boundaries. Everything else is local.
 | `BOOST_EN` | R46 pull-up to +3V3 (Power) | U11 EN (Power), U1 GPIO11 (Control) | MCU pulls low to kill all matrix power |
 | `MATRIX_DIN1..4` | R1–R4 (Control) | U301/U376/U451/U526 DI (Matrix) | 330 Ω at the driver end, then straight to the LED |
 
-`BAT_P`, `SYS`, `VSYS`, `DVDD`, `3V3A`, `QSPI_SS`, `X2_*`, `ESP_*`, `SD_*` are local to one sheet and
-are listed in the tables above. `SD_SENSE` is the `SD_3V3` rail behind `R54`: `R54` pin 2, `C73` pin 1 and `U1` pin 42 — not a
+`BAT_P`, `GATE`, `SYS`, `VSYS`, `DVDD`, `3V3A`, `QSPI_SS`, `X2_*`, `ESP_*`, `SD_*` are local to one sheet and
+are listed in the tables above. `GATE` is the Q1 control node (U13 side via R26, clamped to `BAT_P` by D6
+at 8.2 V); `D4` ties the Power-sheet `RESET` to the Control-sheet `ESP_EN` so the supervisor reset also
+holds the C6 in reset. `SD_SENSE` is the `SD_3V3` rail behind `R54`: `R54` pin 2, `C73` pin 1 and `U1` pin 42 — not a
 power net. `SD_3V3` is local to **Control**: it exists only between `U16` OUT,
 `R52`, `C71`/`C72` and `J4` pin 4 — it is not a global, on purpose, so nothing can attach to the
 card rail by accident. `Net-(U16-QOD)` is the unnamed `U16` pin 5 → `R52` pin 2 link.
@@ -1074,6 +1076,32 @@ datasheets cited in §10.
   ≈ 2 MB/s prediction (single-block CMD24 with per-sector busy waits lands under 1 MB/s on cheap
   cards), **CMD59** data CRC as the reliability knob, `IE = 0` on GPIO28 while sampling, and the
   `clk_peri` rule that divisor edits happen only with `SSE = 0`, between transactions.
+
+**Round 5 — electrical corrections (schematic changed):**
+
+* **Deleted C13.** A 4.7 µF sat from `/Control/LX_SW` to GND, but `VREG_LX` (U1 pin 48) is the
+  core regulator's switching node — the RP2350 pin table says it is *"connected to external
+  inductor"* and Figure 22 shows no capacitor there; a bulk cap would hold LX near ground and
+  stop the regulator switching. VREG_VIN's 4.7 µF is C11, which was already correct, so C13 was
+  surplus and removed. `LX_SW` is now L1 pin 1 → U1 pin 48 only.
+* **Flipped and re-specified D4.** The diode-OR was installed backwards (cathode on `ESP_EN`,
+  anode on `RESET`), so a supervisor `RESET` pull-down could not reach `CHIP_PU` and GPIO6 on
+  `ESP_EN` could sink the reset line instead. Now cathode→`/RESET`, anode→`/Control/ESP_EN`,
+  which is what §6 and the reset-supervision row always described. The part was also a BAT54A
+  (a dual in SOT-23) on a 2-pad SOD-523; it is now a single 1PS76SB40,115 Schottky.
+* **Added D6, a BZX84-C8V2 gate clamp across Q1.** The AO3401A `VGS` absolute maximum is ±20 V
+  and R26 (a resistor) defines the gate but cannot clamp it; a hot-plug or ESD transient on the
+  battery lead can drive `VGS` past that and puncture the oxide permanently. D6 breaks down at
+  8.2 V (cathode to `BAT_P`/source, anode to `GATE`), so a negative-`VGS` spike is clipped at
+  −8.2 V and a positive one at +0.7 V, while the normal −4.2 V operating point is far from the
+  knee and draws no extra current. This is the reverse-polarity FET's one unprotected node.
+* **Corrected three passive MPNs the review caught:** C73 was a `CL05A104` (100 nF) on a 10 n
+  value → now `CL05A103`; C6 and C71 carried `CL05A106` (a 0402 code) on 0603 footprints → now
+  `CL10A106`. Values and footprints unchanged, only the manufacturer codes now agree with them.
+* The board still needs an **F8 update** for these: remove C13, add D6, and let D4's two pads
+  refill nets. That is the user's PCB-editor step; the schematic and every netlist-derived table
+  here already reflect the corrected state (ERC 0/0/0, netlist 757 / 420 / 41 unchanged).
+
 * Erratum RP2350-E9 is noted as fixed in the A3 stepping (datasheet Appendix C.2.1); `R53` stays
   regardless since stock silicon revision is not the design's problem to track.
 * Bring-up grew steps 17 (10 k-cycle rail soak hot/cold + 500 insert/remove bounce cycles) and 18
@@ -1114,7 +1142,7 @@ hierarchical labels `USB_DP` / `USB_DM` (sheet pins on Power and Control) and la
 | C9, C10, C16-C19, C48-C51 (100 n) | one per RP2354A 3.3 V pin: six IOVDD, ADC_AVDD, USB_OTP_VDD, QSPI_IOVDD (10 capacitors for 9 pins) | RP2350 §6.1.1/§6.1.4/§6.1.5 |
 | C6 (10 µF), C7 (22 µF tantalum) | 3.3 V rail bulk | TPS63802 output + ESP32-C6 burst headroom |
 | C11 (4.7 µF on +3V3) | the VREG_VIN capacitor | RP2350 §6.1.6 requires 4.7 µF at VREG_VIN |
-| C52 (100 n), C8 (4.7 µF) on `DVDD`; C13 (4.7 µF) on `LX_SW`; C53 (4.7 µF) on `VREG_AVDD`; C12 (100 n) on `DVDD` | core rail decoupling and the regulator's own supplies | RP2350 §6.1.3 + Figure 22 (2 × 100 n near the regulator, 4.7 µF on the far DVDD pin, 4.7 µF after the 33 Ω) |
+| C52 (100 n), C8 (4.7 µF) on `DVDD`; C11 (4.7 µF) on `VREG_VIN`; C53 (4.7 µF) on `VREG_AVDD`; C12 (100 n) on `DVDD` | core rail decoupling and the regulator's own supplies. **`VREG_LX` (U1 pin 48) carries the inductor only — no capacitor** | RP2350 pin table: *VREG_LX — switched-mode output, connected to external inductor*; §6.1.6 VREG_VIN 4.7 µF; §6.1.3 + Figure 22 (2 × 100 n near the regulator, 4.7 µF on the far DVDD pin, 4.7 µF after the 33 Ω) |
 | C56 (100 n) on U8; C64, C65 (100 n) on VDDPST1/2; C54 (100 n) on RESET; C57 (1 µF) on ESP_EN | per-pin bypassing for the new parts | TI TMP235/Espressif guidance |
 | C58-C63 on `3V3A` (2 × 10 µF + 4 × 100 n) | RF-burst reservoirs for VDDA3P3 / VDDA1 / VDDA2 | Espressif: 10 µF per VDDA3P3 pin, bead ≥ 500 mA |
 | 300 × 100 n + 4 × 47 µF | LED decoupling and bulk | LED datasheet: "the decoupling capacitance between each lamp bead is essential" |

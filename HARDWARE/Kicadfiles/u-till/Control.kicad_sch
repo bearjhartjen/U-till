@@ -7793,16 +7793,6 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 181.61) (xy 111.76 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4e38eddb-15a2-4f0f-a641-1c040e2f4e92")
-	)
-	(wire
-		(pts
 			(xy 264.16 224.79) (xy 264.16 220.98)
 		)
 		(stroke
@@ -8160,16 +8150,6 @@
 			(type default)
 		)
 		(uuid "799523a0-4dce-41f5-b151-931aa9a1e933")
-	)
-	(wire
-		(pts
-			(xy 111.76 173.99) (xy 111.76 170.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "79cb153b-51dd-4a6a-98fb-000f3d666017")
 	)
 	(wire
 		(pts
@@ -9921,16 +9901,6 @@
 		)
 		(uuid "54ee87c7-b1cd-4e80-a6b1-d1cc5762d97d")
 	)
-	(label "LX_SW"
-		(at 111.76 170.18 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "56a3b5bf-e406-4d80-a7fc-39cb7390a6ad")
-	)
 	(label "SD_3V3"
 		(at 494.03 276.86 180)
 		(effects
@@ -10061,7 +10031,7 @@
 		)
 		(uuid "799e7c20-5633-442c-8632-fb76ff5f2892")
 	)
-	(label "ESP_EN"
+	(label "RESET"
 		(at 327.66 384.81 0)
 		(effects
 			(font
@@ -10221,7 +10191,7 @@
 		)
 		(uuid "9f2695a8-5eda-4eaa-9917-01a5953d9c38")
 	)
-	(label "RESET"
+	(label "ESP_EN"
 		(at 342.9 384.81 0)
 		(effects
 			(font
@@ -11071,109 +11041,6 @@
 			(project "u-till"
 				(path "/d5f38e92-2749-4876-8376-c98f688e7971/f7671a94-5a87-46a0-bb4d-4e2d5fca9c0a"
 					(reference "#PWR1373")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 111.76 177.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "025abeaa-2cfb-4e58-ad09-22991d9bb5e8")
-		(property "Reference" "C13"
-			(at 114.692 177.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4.7u"
-			(at 114.692 180.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 112.725 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 111.76 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 111.76 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "CL10A475KP8NNNC"
-			(at 111.76 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" "Samsung Electro-Mechanics"
-			(at 111.76 177.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "51be14ef-27a6-4ed3-b27d-50d1c044d429")
-		)
-		(pin "2"
-			(uuid "67359038-913c-42d8-9fbf-b1f5227882b4")
-		)
-		(instances
-			(project "u-till"
-				(path "/d5f38e92-2749-4876-8376-c98f688e7971/f7671a94-5a87-46a0-bb4d-4e2d5fca9c0a"
-					(reference "C13")
 					(unit 1)
 				)
 			)
@@ -14420,82 +14287,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 111.76 185.42 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "379f799a-9de9-46df-9c84-66d18600c36a")
-		(property "Reference" "#PWR1315"
-			(at 111.76 187.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 111.76 182.88 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 111.76 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 111.76 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 111.76 185.42 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4faf3d3e-be2f-4932-a3ac-88197c4017a8")
-		)
-		(instances
-			(project "u-till"
-				(path "/d5f38e92-2749-4876-8376-c98f688e7971/f7671a94-5a87-46a0-bb4d-4e2d5fca9c0a"
-					(reference "#PWR1315")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 167.64 228.6 0)
 		(unit 1)
@@ -14561,7 +14352,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL05A106MQ5NUNC"
+		(property "MPN" "CL10A106MQ5NNNC"
 			(at 167.64 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -20695,7 +20486,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL05A104KO5NNNC"
+		(property "MPN" "CL05A103KO5NNNC"
 			(at 622.3 240.03 0)
 			(hide yes)
 			(show_name no)
@@ -20870,7 +20661,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BAT54A"
+		(property "Value" "1PS76SB40,115"
 			(at 351.09 386.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20892,7 +20683,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/ds30056.pdf"
+		(property "Datasheet" "https://www.nexperia.com/product/1PS76SB40,115.html"
 			(at 335.28 384.81 0)
 			(hide yes)
 			(show_name no)
@@ -21623,7 +21414,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL05A106MQ5NUNC"
+		(property "MPN" "CL10A106MQ5NNNC"
 			(at 576.58 303.53 0)
 			(hide yes)
 			(show_name no)
