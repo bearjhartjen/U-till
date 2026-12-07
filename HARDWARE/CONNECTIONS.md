@@ -6,8 +6,8 @@ makes the connections legal, and the firmware contract that the hardware assumes
 
 Generated and cross-checked against the assembled project netlist on 2026-12-05;
 flash section corrected 2026-12-07 (U9 removed); microSD subsystem added 2026-12-07.
-**Project ERC: 0 violations (0 errors, 0 warnings, `--severity-all`). 757 components, 420 nets,
-41 explicitly-no-connected pins.**
+**Project ERC: 0 violations (0 errors, 0 warnings, `--severity-all`). 757 components, 421 nets,
+42 explicitly-no-connected pins.**
 Every table below is machine-generated from the netlist, not hand-typed.
 
 > **Board state:** the F8 import is **done** — all 15 SD references (`J4`, `U16`, `D5`,
@@ -494,8 +494,9 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | D5 | 4 | K3 | `/Control/SD_DAT0` |
 | D5 | 5 | A | `GND` |
 | D5 | 6 | K4 | `/Control/SD_CS` |
-| D6 | 1 | K | `/Power/BAT_P` |
-| D6 | 2 | A | `/Power/GATE` |
+| D6 | 1 | A | `/Power/GATE` |
+| D6 | 2 | NC | *(no connect)* |
+| D6 | 3 | K | `/Power/BAT_P` |
 | FB1 | 1 | - | `+3V3` |
 | FB1 | 2 | - | `/Control/3V3A` |
 | J3 | 1 | Pin_1 | `+3V3` |
@@ -1089,7 +1090,12 @@ datasheets cited in §10.
   `ESP_EN` could sink the reset line instead. Now cathode→`/RESET`, anode→`/Control/ESP_EN`,
   which is what §6 and the reset-supervision row always described. The part was also a BAT54A
   (a dual in SOT-23) on a 2-pad SOD-523; it is now a single 1PS76SB40,115 Schottky.
-* **Added D6, a BZX84-C8V2 gate clamp across Q1.** The AO3401A `VGS` absolute maximum is ±20 V
+* **Added D6, a BZX84-C8V2 gate clamp across Q1.** Package pins are a verified fact, not a
+  guess: TI SLVSI95B Table 4-1 and onsemi's BZX84 datasheet independently state *SOT-23:
+  pin 1 = Anode, pin 2 = No Connection, pin 3 = Cathode* — so D6 uses the library's 3-pin
+  `Diode:BZX84Cxx` symbol (its pin numbers equal the physical pad numbers, which a generic
+  2-pin zener symbol would mis-map onto pads 1+2), drawn rotated so anode faces the GATE stub
+  and cathode the BAT_P stub. The AO3401A `VGS` absolute maximum is ±20 V
   and R26 (a resistor) defines the gate but cannot clamp it; a hot-plug or ESD transient on the
   battery lead can drive `VGS` past that and puncture the oxide permanently. D6 breaks down at
   8.2 V (cathode to `BAT_P`/source, anode to `GATE`), so a negative-`VGS` spike is clipped at
@@ -1100,7 +1106,7 @@ datasheets cited in §10.
   `CL10A106`. Values and footprints unchanged, only the manufacturer codes now agree with them.
 * The board still needs an **F8 update** for these: remove C13, add D6, and let D4's two pads
   refill nets. That is the user's PCB-editor step; the schematic and every netlist-derived table
-  here already reflect the corrected state (ERC 0/0/0, netlist 757 / 420 / 41 unchanged).
+  here already reflect the corrected state (ERC 0/0/0, netlist 757 / 421 / 42 (D6's NC pad is the +1)).
 
 * Erratum RP2350-E9 is noted as fixed in the A3 stepping (datasheet Appendix C.2.1); `R53` stays
   regardless since stock silicon revision is not the design's problem to track.
@@ -1190,7 +1196,7 @@ Checks run on the assembled project:
 
 ```
 kicad-cli sch erc --severity-all u-till.kicad_sch → 0 violations (0 errors, 0 warnings)
-kicad-cli sch export netlist u-till.kicad_sch     → 757 components, 420 nets, 41 no-connects
+kicad-cli sch export netlist u-till.kicad_sch     → 757 components, 421 nets, 42 no-connects
 ```
 
 Cross-checks used to write §4b, all from the primary documents rather than from memory:
