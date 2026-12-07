@@ -52,8 +52,8 @@ report.txt
 # HARDWARE/Mechanical/ carries the assembly model for mechanical integration.
 *.step
 !Mechanical/*.step
-!**/3dmodels/*.step
-!**/3dmodels/*.stp
+!**/components/3dmodels/*.step
+!**/components/3dmodels/*.stp
 *.sweep
 
 ################################
@@ -92,7 +92,9 @@ ImportGuide*.htm
 *.kicad_sym
 *.kicad_mod
 *.pretty
-components
+**/components/*
+!**/components/3dmodels/
+!**/components/3dmodels/**
 
 ################################
 # Manufacturing Output

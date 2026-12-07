@@ -10006,7 +10006,7 @@
 			(uuid "5cb4ebd2-eabd-4a60-aff7-ced734296a3b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/3dmodels/L_Coilcraft_XxL4020.step"
+		(model "${KIPRJMOD}/components/3dmodels/L_Coilcraft_XxL4020.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38752,7 +38752,7 @@
 			(uuid "ef200421-45b2-482e-8a62-972955e5bd88")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/3dmodels/AOTA-B201610S3R3-101-T.stp"
+		(model "${KIPRJMOD}/components/3dmodels/AOTA-B201610S3R3-101-T.stp"
 			(offset
 				(xyz 0 0 0.05)
 			)
@@ -53248,7 +53248,7 @@
 			(uuid "627d9c91-8ec7-4912-83ec-218542d4fb88")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/3dmodels/L_Coilcraft_XxL4020.step"
+		(model "${KIPRJMOD}/components/3dmodels/L_Coilcraft_XxL4020.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -83620,7 +83620,7 @@
 			(uuid "936f125b-1c17-4d4f-9868-0a408c9878e9")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/3dmodels/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step"
+		(model "${KIPRJMOD}/components/3dmodels/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -92841,7 +92841,7 @@
 			(uuid "a8539c3a-1a0a-4204-86f5-92977e6e31bd")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/3dmodels/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step"
+		(model "${KIPRJMOD}/components/3dmodels/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -113742,7 +113742,7 @@
 			(uuid "9957908a-dc68-43b5-96ff-39970f54dc81")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/3dmodels/ABM8-272-T3.stp"
+		(model "${KIPRJMOD}/components/3dmodels/ABM8-272-T3.stp"
 			(offset
 				(xyz 0 0 0.26)
 			)
