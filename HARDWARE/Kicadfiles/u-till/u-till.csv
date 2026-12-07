@@ -54,6 +54,7 @@
 "R51,R53","2","4.7k","","","","","","Resistor_SMD:R_0603_1608Metric",""
 "R52","1","0","","","","","","Resistor_SMD:R_0402_1005Metric",""
 "R54","1","1k","","","","","","Resistor_SMD:R_0402_1005Metric",""
+"R55","1","10k","","","","","","Resistor_SMD:R_0603_1608Metric","https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf"
 "SW1","1","QON","","","","","","Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2",""
 "SW2","1","RESET","","","","","","Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2",""
 "SW3","1","BOOTSEL","","","","","","Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2",""

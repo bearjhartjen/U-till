@@ -6,8 +6,8 @@ makes the connections legal, and the firmware contract that the hardware assumes
 
 Generated and cross-checked against the assembled project netlist on 2026-12-05;
 flash section corrected 2026-12-07 (U9 removed); microSD subsystem added 2026-12-07.
-**Project ERC: 0 violations (0 errors, 0 warnings, `--severity-all`). 757 components, 421 nets,
-42 explicitly-no-connected pins.**
+**Project ERC: 0 violations (0 errors, 0 warnings, `--severity-all`). 758 components, 421 nets,
+41 explicitly-no-connected pins.**
 Every table below is machine-generated from the netlist, not hand-typed.
 
 > **Board state:** the F8 import is **done** — all 15 SD references (`J4`, `U16`, `D5`,
@@ -560,6 +560,8 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | R52 | 2 | - | `Net-(U16-QOD)` |
 | R53 | 1 | - | `/Control/SD_CLK` |
 | R53 | 2 | - | `GND` |
+| R55 | 1 | - | `Net-(U2-GPIO8)` |
+| R55 | 2 | - | `+3V3` |
 | R54 | 1 | - | `/Control/SD_3V3` |
 | R54 | 2 | - | `/Control/SD_SENSE` |
 | SW2 | 1 | 1 | `RESET` |
@@ -640,7 +642,7 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | U2 | 11 | MTDI | *(no connect)* |
 | U2 | 12 | MTCK | *(no connect)* |
 | U2 | 13 | MTDO | *(no connect)* |
-| U2 | 14 | GPIO8 | *(no connect)* |
+| U2 | 14 | GPIO8 | `Net-(U2-GPIO8)` (R55) |
 | U2 | 15 | GPIO9 | `/Control/ESP_BOOT` |
 | U2 | 16 | GPIO12 | *(no connect)* |
 | U2 | 17 | GPIO13 | *(no connect)* |
@@ -1024,7 +1026,7 @@ datasheets cited in §10.
 | microSD filesystem | FatFS, FAT32, cluster-aligned 512-byte block I/O, `f_sync` on a fixed cadence, pre-allocate sample files, `f_rename` on close for finalisation, and a mount-time check/repair pass for orphaned pre-allocated chains | the owner's requirement is reliability over speed; see §11 for what power loss still costs |
 | microSD throughput evidence | sustained sequential write ≥ 1 MB/s end-to-end on ≥ 3 brands, plus a write-latency histogram (99.9th percentile and worst case) | raw bus ceiling is 2.60 MB/s at 20.83 MHz; reference stack reports 2.75–2.92 MiB/s — our claim is only made after §12 step 12 |
 | LED timing | U1 GPIO16–19, four parallel PIO state machines | period ≥ 1.2 µs; **a `1` bit must be high ≥ 0.9 µs** (this LED's spec is stricter than the usual 800 ns WS2812 figure — use ~0.95 µs high, 0.30 µs low), `0` bit 0.30 µs high / 0.90 µs low, reset low > 200 µs (use 300 µs) |
-| ESP32-C6 control | GPIO4 TX → U0RXD, GPIO5 RX ← U0TXD (via 499 Ω), GPIO6 → `ESP_EN`, GPIO7 → `ESP_BOOT` | hold `ESP_BOOT` high for SPI boot; drive it low with `ESP_EN` low, then pulse `ESP_EN` to enter the UART download bootloader — no strapping capacitor anywhere |
+| ESP32-C6 control | GPIO4 TX → U0RXD, GPIO5 RX ← U0TXD (via 499 Ω), GPIO6 → `ESP_EN`, GPIO7 → `ESP_BOOT`, GPIO8 pulled high by `R55` | datasheet v1.6 Table 3-3: SPI boot needs GPIO9=1 with **any** GPIO8; **Joint Download Boot needs GPIO8=1 AND GPIO9=0**; GPIO8=0/GPIO9=0 is listed *invalid*. `R15` pulls `ESP_BOOT`/GPIO9 high for normal boot; `R55` pulls GPIO8 high so the download combination is reachable and the invalid one impossible. Firmware drives GPIO7 low with `ESP_EN` low, then pulses `ESP_EN` to enter the bootloader |
 | Reset supervision | U13 asserts `RESET` below 2.93 V on +3V3, 10 ms | the RUN pin of U1 and (through D4) the CHIP_PU of U2 both drop; while U1 is in reset its GPIOs float, so there is no bus contention |
 | Temperature | U1 GPIO29/ADC3 ← U8 through 1 k + 680 p | V = 500 mV + 10 mV/°C, so 0 °C = 500 mV, 40 °C = 900 mV; the 680 p keeps total CLOAD inside TI's 1000 pF limit |
 
@@ -1043,7 +1045,7 @@ datasheets cited in §10.
 | U16 pad 4 (NC) | datasheet NC; the symbol types it no_connect, so ERC stays clean |
 | U2 GPIO0/1 (XTAL_32K), GPIO2/3, 8/12–15, MTMS/MTDI/MTCK/MTDO, SDIO group | 40 MHz main crystal is the only one required; the 32.768 kHz RTC crystal is optional and omitted (internal 136 kHz RC). JTAG/SDIO left as pads if you want them later |
 | U2 GPIO12/13 (USB) | the USB-C port belongs to the RP2354A; the ESP32-C6 is flashed over UART1 by the RP2354A. If you want a second, independent USB, that needs a switch or a second connector — not populated |
-| Unused ESP32-C6 inputs (GPIO0-3, 8, 12-15, JTAG, SDIO group) | left floating in hardware, which is what Espressif's own reference boards do. **Firmware must set every unused pin to an input with a weak pull** (ESP-IDF does this in `esp_intr`/`gpio_init` if asked), otherwise a floating CMOS input can cost standby current. If you would rather solve it in hardware, fit 100 k pull-downs on GPIO8 and GPIO15 (both are strap pins whose default is "floating") |
+| Unused ESP32-C6 inputs (GPIO0-3, 12-15, JTAG, SDIO group; GPIO8 now has R55) | left floating in hardware, which is what Espressif's own reference boards do. **Firmware must set every unused pin to an input with a weak pull** (ESP-IDF does this in `esp_intr`/`gpio_init` if asked), otherwise a floating CMOS input can cost standby current. If you would rather solve it in hardware, fit 100 k pull-downs on GPIO8 and GPIO15 (both are strap pins whose default is "floating") |
 | `R17` 0 Ω in the RF path | tuning reserve: may become 0 Ω, open, or a small L after measurement |
 
 ---
@@ -1106,7 +1108,7 @@ datasheets cited in §10.
   `CL10A106`. Values and footprints unchanged, only the manufacturer codes now agree with them.
 * The board still needs an **F8 update** for these: remove C13, add D6, and let D4's two pads
   refill nets. That is the user's PCB-editor step; the schematic and every netlist-derived table
-  here already reflect the corrected state (ERC 0/0/0, netlist 757 / 421 / 42 (D6's NC pad is the +1)).
+  here already reflect the corrected state (ERC 0/0/0, netlist now 758 / 421 / 41 after the D6 and R55 work).
 
 * Erratum RP2350-E9 is noted as fixed in the A3 stepping (datasheet Appendix C.2.1); `R53` stays
   regardless since stock silicon revision is not the design's problem to track.
@@ -1196,7 +1198,7 @@ Checks run on the assembled project:
 
 ```
 kicad-cli sch erc --severity-all u-till.kicad_sch → 0 violations (0 errors, 0 warnings)
-kicad-cli sch export netlist u-till.kicad_sch     → 757 components, 421 nets, 42 no-connects
+kicad-cli sch export netlist u-till.kicad_sch     → 758 components, 421 nets, 41 no-connects
 ```
 
 Cross-checks used to write §4b, all from the primary documents rather than from memory:

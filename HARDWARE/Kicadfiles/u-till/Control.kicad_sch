@@ -6941,10 +6941,7 @@
 		(at 175.26 53.34)
 		(uuid "981b61dc-6c81-4206-b0ce-5aa9b471411a")
 	)
-	(no_connect
-		(at 175.26 66.04)
-		(uuid "98721c60-8f04-464c-9878-e67c8c5d7cb8")
-	)
+
 	(no_connect
 		(at 497.84 287.02)
 		(uuid "a791bcf8-55e5-4acc-911a-45263cd61fde")
@@ -27719,6 +27716,210 @@
 			(project "u-till"
 				(path "/d5f38e92-2749-4876-8376-c98f688e7971/f7671a94-5a87-46a0-bb4d-4e2d5fca9c0a"
 					(reference "#PWR1406")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 175.26 66.04)
+			(xy 184.15 66.04)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "77aebbb0-57b5-4c6d-8b45-cae8484d3843")
+	)
+
+	(symbol
+		(lib_id "Device:R")
+		(at 184.15 69.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dac99348-c1eb-4172-aee9-aa59dd9be99e")
+		(property "Reference" "R55"
+			(at 186.06 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 186.06 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 184.15 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RC_Group_51_RoHS_L_12.pdf"
+			(at 184.15 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "GPIO8 download-mode strap pull-up: ESP32-C6 Table 3-3 needs GPIO8=1 with GPIO9=0 for Joint Download Boot, and GPIO8=0/GPIO9=0 is invalid (v1.6)"
+			(at 184.15 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RC0603FR-0710KL"
+			(at 184.15 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 184.15 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "096b2796-e641-4e43-b18a-40991d8d920b")
+		)
+		(pin "2"
+			(uuid "938c1627-38cd-41d2-ac5e-14f87b0b860f")
+		)
+		(instances
+			(project "u-till"
+				(path "/d5f38e92-2749-4876-8376-c98f688e7971/f7671a94-5a87-46a0-bb4d-4e2d5fca9c0a"
+					(reference "R55")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 184.15 73.66)
+			(xy 184.15 76.2)
+		)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(uuid "a5fb0430-a1c2-42f7-a4ce-03eff756192b")
+	)
+
+	(symbol
+		(lib_id "power:+3V3")
+		(at 184.15 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "f725ef9f-bbe4-452c-9384-b4febdcf6c7c")
+		(property "Reference" "#PWR1400"
+			(at 184.15 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 184.15 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 184.15 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 184.15 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 184.15 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "64c244da-51eb-4ceb-a62b-bcac09ae3bfd")
+		)
+		(instances
+			(project "u-till"
+				(path "/d5f38e92-2749-4876-8376-c98f688e7971/f7671a94-5a87-46a0-bb4d-4e2d5fca9c0a"
+					(reference "#PWR1400")
 					(unit 1)
 				)
 			)
