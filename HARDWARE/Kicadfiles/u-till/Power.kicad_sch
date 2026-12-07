@@ -9230,7 +9230,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 229.87 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -9539,7 +9539,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+		(property "Footprint" "u-till-power:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 			(at 50.8 46.99 0)
 			(hide yes)
 			(show_name no)
@@ -9659,7 +9659,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 537.21 347.98 0)
 			(hide yes)
 			(show_name no)
@@ -10683,7 +10683,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:MSOP-10_3x3mm_P0.5mm"
+		(property "Footprint" "u-till-power:MSOP-10_3x3mm_P0.5mm"
 			(at 487.68 308.61 0)
 			(hide yes)
 			(show_name no)
@@ -11592,7 +11592,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 73.66 130.81 0)
 			(hide yes)
 			(show_name no)
@@ -12215,7 +12215,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 491.49 151.13 0)
 			(hide yes)
 			(show_name no)
@@ -12997,7 +12997,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm"
+		(property "Footprint" "u-till-power:MAX17048_TDFN-8_2x2mm_P0.5mm"
 			(at 332.74 283.21 0)
 			(hide yes)
 			(show_name no)
@@ -13815,7 +13815,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 359.41 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -14595,7 +14595,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 90.17 311.15 0)
 			(hide yes)
 			(show_name no)
@@ -16239,7 +16239,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 477.52 347.98 0)
 			(hide yes)
 			(show_name no)
@@ -16629,7 +16629,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 30.48 194.31 0)
 			(hide yes)
 			(show_name no)
@@ -18266,7 +18266,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "u-till-power:C_0402_1005Metric"
 			(at 209.55 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -18585,7 +18585,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43SMTR"
+		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2"
 			(at 54.61 130.81 0)
 			(hide yes)
 			(show_name no)
@@ -18899,7 +18899,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 312.42 322.58 0)
 			(hide yes)
 			(show_name no)
@@ -19603,7 +19603,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 270.51 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -19684,7 +19684,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 449.58 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -19846,7 +19846,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 350.52 149.86 0)
 			(hide yes)
 			(show_name no)

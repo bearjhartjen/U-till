@@ -10417,7 +10417,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 205.74 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -12873,7 +12873,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43SMTR"
+		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2"
 			(at 425.45 384.81 0)
 			(hide yes)
 			(show_name no)
@@ -13236,7 +13236,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 356.565 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -13269,7 +13269,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KO8NNNC"
+		(property "MPN" "CL05B104KO5NNNC"
 			(at 359.41 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -13340,7 +13340,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
+		(property "Footprint" "u-till-power:R_0201_0603Metric"
 			(at 245.11 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -14375,7 +14375,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 165.1 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -15030,7 +15030,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 186.182 177.8 90)
 			(hide yes)
 			(show_name no)
@@ -15063,7 +15063,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0402FR-071KL"
+		(property "MPN" "RC0603FR-071KL"
 			(at 187.96 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -15133,7 +15133,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+		(property "Footprint" "u-till-power:C_0201_0603Metric"
 			(at 154.94 384.81 0)
 			(hide yes)
 			(show_name no)
@@ -15480,7 +15480,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KO8NNNC"
+		(property "MPN" "CL10C681JBANNNC"
 			(at 254 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -16507,7 +16507,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 144.78 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -19304,7 +19304,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_0201_0603Metric"
+		(property "Footprint" "u-till-power:L_0201_0603Metric"
 			(at 215.9 384.81 0)
 			(hide yes)
 			(show_name no)
@@ -20458,7 +20458,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 331.165 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -20491,7 +20491,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KO8NNNC"
+		(property "MPN" "CL05B104KO5NNNC"
 			(at 334.01 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -21257,7 +21257,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 535.94 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -21495,7 +21495,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 305.765 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -21528,7 +21528,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KO8NNNC"
+		(property "MPN" "CL05B104KO5NNNC"
 			(at 308.61 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -21599,7 +21599,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 185.42 345.44 0)
 			(hide yes)
 			(show_name no)
@@ -22596,7 +22596,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 280.365 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -22629,7 +22629,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KO8NNNC"
+		(property "MPN" "CL05B104KO5NNNC"
 			(at 283.21 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -23100,7 +23100,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+		(property "Footprint" "u-till-power:C_0201_0603Metric"
 			(at 135.89 384.81 0)
 			(hide yes)
 			(show_name no)
@@ -23257,7 +23257,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_NO_CK_PTS125Sx43SMTR"
+		(property "Footprint" "Button_Switch_SMD:SW_Push_1P1T_NO_CK_KMR2"
 			(at 375.92 384.81 0)
 			(hide yes)
 			(show_name no)
