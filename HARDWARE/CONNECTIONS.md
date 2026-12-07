@@ -14,7 +14,8 @@ Every table below is machine-generated from the netlist, not hand-typed.
 > `C70`–`C73`, `R47`–`R54`) are on the board with correct net assignments, the seven `U1` pad
 > no-connects became real nets, schematic-to-board drift is 0, and the design gate **PASSES** end
 > to end (ERC 0 violations, DRC 0 errors, 756 footprints). What remains is physical, not logical:
-> place the SD island at the board edge, route, re-render (§12b steps 3–5).
+> place the SD island at the board edge, route, re-render (§12b steps 3–5). Routing waits on the
+> microSD entry in `DESIGN_NOTES.md` — Bear defines the component there first; that gate is his.
 
 ---
 
@@ -1408,6 +1409,10 @@ board file (design gate: drift 0, **PASS**):
    both anode pins on `GND`; `R53` spans `SD_CLK`→`GND`.
 
 Still open, in this order:
+
+Before step 3: the microSD subsystem needs its entry in `DESIGN_NOTES.md`. Bear's rule — no
+routing until the component is defined there; placement and netlist hygiene below can proceed
+independently of that gate.
 
 3. **Place the SD island** (§4b, §7 rule 11): socket on the chosen board edge, `D5` between
    socket and pull-ups, `R47`–`R49` + `C71`/`C72` tucked at the socket, `R50`–`R54` and `U16`
