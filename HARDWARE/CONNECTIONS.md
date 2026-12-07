@@ -1004,7 +1004,7 @@ datasheets cited in §10.
 | Charge current | U10 `ICHG` (REG01[5:0]) | 20 mA/step, 0–1.5 A; **100 mA = code 5** — the 100 mA minimum you asked for is met with a whole code to spare |
 | Input current limit | U10 `IINDPM` (REG04) | 100 mA steps, 100 mA–3.2 A; hardware default 500 mA via `PSEL` high |
 | System minimum | U10 `VSYS_MIN` | 3.5 V typical — note `SYS` can fall toward this while charging |
-| Ship mode | U10 REG07: set `BATFET_RST_VBUS` = 1, then `BATFET_DIS` (bit 5) = 1 | 7 µA cell drain; wake = VBUS, or QON low for ≥0.9 s (hold the button a full second), or REG_RST |
+| Ship mode | U10 REG07: set `BATFET_RST_VBUS` = 1, then `BATFET_DIS` (bit 5) = 1 | 7 µA cell drain **through the charger**; honest whole-board floor is higher — `U14` sits on `BAT_P`, upstream of the BATFET, so its µA-level supply (25 µA typ, MAX17048) plus D6/R26 leakage rides the cell even in ship. §12 measures the real number; wake = VBUS, or QON low for ≥0.9 s (hold the button a full second), or REG_RST |
 | Temperature | U10 `TS` fixed 10 k/10 k to REGN | TI's prescribed "TS unused" configuration = **no pack temperature protection**; the 2-pin pack has no NTC |
 | Fuel gauge | U14 | voltage-only ModelGauge, no current sense; SOC drifts with load — use `VCELL` (1.2 mV/LSB) for the cutoff and treat SOC as an estimate |
 | Cutoff | firmware reads U15 (loaded VSYS) and U14 | force a graceful save, then ship mode at **3.00 V under load**; the pack's own 2.5 V cut is the backstop |
@@ -1276,6 +1276,24 @@ Control is the only one).
   W25Q16JVWI holds the boot image and whatever littlefs state fits beside it; the QSPI package
   pins are not a socket for a second NOR. Anything bigger belongs on `J4`, whose contract —
   pin map, clock, power sequencing, what is still unmeasured — is §4b.
+* **Q1 blocks a reversed pack only while the cell is the only source.** With VBUS absent, a reversed
+  pack leaves VGS ≈ 0 and the body diode reverse-biased — blocked. But plugged into a charger,
+  U10 regulates `BAT_P` (Q1's source) to ≈ 4.2 V while its gate sits at 0 V, so VGS = −4.2 V and
+  Q1 turns **on**, feeding charger current straight into a reversed cell. The one-PMOS textbook
+  circuit cannot cover the charger-connected case — Analog Devices' battery-reverse application
+  note says so explicitly. The saving dependency is the pack's own protection PCB: a standard
+  two-FET protection board presents anti-series body diodes that block reverse-applied charge.
+  **Open until proven: SR674361P/Mikroe-1120 must be confirmed to carry a protection PCB (§12
+  step 19); if it does not, this needs back-to-back FETs or a keyed connector — a board decision,
+  not a firmware one.**
+* **D6 is a soft clamp, and that is the honest description.** The zener current loop is
+  BAT_P → D6 → gate node → R26 100 k → GND, so at µs hot-plug slew the device self-balances
+  well below its 8.2 V nominal before appreciable current flows — which is what keeps the
+  nA-level standby leakage claim true at 4.2 V across a non-conducting zener. At ns ESD slew the
+  junction capacitance couples part of the edge onto the gate; the AO3401A's own ESD class plus
+  §12 step 16 decide whether that is acceptable. A hard TVS on the cell rail would clamp better
+  and leak worse; the zener on gate-source was chosen for the leakage budget, and the choice is
+  recorded here so a bench surprise revisits it with data.
 * **A +3V3 collapse makes the card rail discharge slower, not faster.** SLVSEN5B §8.3.3.1: when
   system power is removed the internal `RPD` weakens past a certain VIN and *"this will result in
   longer fall times"*. That is precisely the brownout case in which we need a real power cycle, and
@@ -1429,6 +1447,19 @@ Control is the only one).
     sweep the cell down through 3.00 V and 2.93 V with {LEDs off, full} × {ESP idle, TX} × {SD
     idle, writing} and prove the final `f_sync` completes **before** the supervisor trips; if the
     margin is thin, shed LEDs before syncing, not after.
+
+19. **Reversed-pack test, with VBUS.** Two cases, because they differ: (a) reversed pack, charger
+    off — expect Q1 blocks, measure `BAT_P` (≈ −Δ, no smoke); (b) reversed pack, charger live —
+    Q1 is *on* by design of its gate drive, so current will flow into the reversed cell **unless the
+    pack's protection PCB blocks it**. Verify the pack's protection board exists and trips (meter +
+    teardown of one pack), and measure with the pack deliberately reversed (and a 1 Ω
+    sense resistor in series) at 4.2 V. If the pack has no protection PCB, stop: this is the
+    back-to-back-FET revision decision (§11 risk), not a bring-up workaround.
+20. **Ship-mode current floor.** Enter ship via I²C, then meter the cell lead. The expectation is
+    ~30 µA, not the datasheet's 7 µA: `U14` stays alive on `BAT_P` upstream of the charger's
+    BATFET. If the measured floor matters against the self-discharge budget, the fix is firmware
+    putting U14 to sleep first (its LOW-power mode) or a hardware follow-up — decide with the
+    number in hand.
 
 ## 12b. Board status — what KiCad has done and what is left
 
