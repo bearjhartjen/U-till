@@ -150,11 +150,13 @@ def check_readme_images() -> list[str]:
     return [r for r in refs if not (REPO / r).exists()]
 
 
-def missing_models() -> list[str]:
+def missing_models() -> tuple[list[str], list[str]]:
     """3D models the board refers to but cannot find on this machine.
 
     A render with models missing silently produces a bare-board picture, so
     refuse to write anything instead of committing a degraded image.
+    System-library models (KICAD*_3DMODEL_DIR / KISYSMOD) are warned only,
+    because they depend on the local KiCad install.
     """
     text = BOARD.read_text(encoding="utf-8", errors="replace")
     refs = re.findall(r'\(model "([^"]+)"', text)
@@ -164,23 +166,26 @@ def missing_models() -> list[str]:
         "KICAD9_3DMODEL_DIR": Path("/usr/share/kicad/3dmodels"),
         "KISYSMOD": Path("/usr/share/kicad/3dmodels"),
     }
+    system_prefixes = ("KICAD10_3DMODEL_DIR", "KICAD9_3DMODEL_DIR", "KISYSMOD")
     for env, path in vars.items():
         if not path.exists():
             print(f"render_3d: warning: {env} points at a missing dir: {path}")
-    missing = []
+    missing_local = []
+    missing_system = []
     for ref in set(refs):
         path = ref
         for name, base in vars.items():
             path = path.replace("${%s}" % name, str(base))
+        is_system = ref.startswith("${KICAD") or ref.startswith("${KISYS")
         if "$" in path:            # unknown variable: cannot verify
-            missing.append(ref)
+            (missing_system if is_system else missing_local).append(ref)
             continue
         candidate = Path(path)
         if not candidate.is_absolute():
             candidate = BOARD.parent / candidate
         if not candidate.exists():
-            missing.append(ref)
-    return sorted(missing)
+            (missing_system if is_system else missing_local).append(ref)
+    return sorted(missing_local), sorted(missing_system)
 
 
 def main() -> int:
@@ -196,11 +201,18 @@ def main() -> int:
     for ref in problems:
         sys.stderr.write(f"render_3d: README references a missing image: {ref}\n")
 
-    missing = missing_models()
-    if missing:
+    missing_local, missing_system = missing_models()
+    if missing_system:
+        print(
+            f"render_3d: warning: {len(missing_system)} system 3D model(s) missing; "
+            "rendering anyway (install the matching KiCad library for a full render)."
+        )
+        for m in missing_system[:10]:
+            print(f"  {m}")
+    if missing_local:
         sys.stderr.write(
-            f"render_3d: {len(missing)} 3D model(s) missing; refusing to render.\n"
-            + "".join(f"  {m}\n" for m in missing[:10])
+            f"render_3d: {len(missing_local)} project 3D model(s) missing; refusing to render.\n"
+            + "".join(f"  {m}\n" for m in missing_local[:10])
             + "  Rendering now would replace good images with a bare board.\n"
         )
         return 2
