@@ -5,17 +5,20 @@ sheets (Power / Control / Matrix), the nets that cross between them, the power b
 makes the connections legal, and the firmware contract that the hardware assumes.
 
 Generated and cross-checked against the assembled project netlist on 2026-12-05;
-flash section corrected 2026-12-07 (U9 removed); microSD subsystem added 2026-12-07.
-**Project ERC: 0 violations (0 errors, 0 warnings, `--severity-all`). 758 components, 421 nets,
-41 explicitly-no-connected pins.**
+flash section corrected 2026-12-07 (U9 removed); microSD subsystem added 2026-12-07;
+§3/§4 pin tables and the counts below regenerated from the netlist on 2026-12-07.
+**Project ERC: 0 violations (0 errors, 0 warnings, `--severity-all`). 758 components,
+421 nets, 41 explicitly-no-connected pins, 0 floating pins.**
 Every table below is machine-generated from the netlist, not hand-typed.
 
 > **Board state:** the F8 import is **done** — all 15 SD references (`J4`, `U16`, `D5`,
 > `C70`–`C73`, `R47`–`R54`) are on the board with correct net assignments, the seven `U1` pad
-> no-connects became real nets, schematic-to-board drift is 0, and the design gate **PASSES** end
-> to end (ERC 0 violations, DRC 0 errors, 756 footprints). What remains is physical, not logical:
-> place the SD island at the board edge, route, re-render (§12b steps 3–5). Routing waits on the
-> microSD entry in `DESIGN_NOTES.md` — Bear defines the component there first; that gate is his.
+> no-connects became real nets, and every schematic-connected pad is netted on the board
+> (checked pad-by-pad against the netlist; `ANT1` is the one component with no footprint).
+> Design gate **PASSES**: ERC 0 violations, DRC 0 violations,
+> 757 footprints. What remains is physical, not logical: place the SD island at the board edge,
+> route, re-render (§12b steps 3–5). Routing waits on the microSD entry in `DESIGN_NOTES.md` —
+> Bear defines the component there first; that gate is his.
 
 ---
 
@@ -235,6 +238,8 @@ battery connector all live here now (J1/R5/R6 were moved off Control as requeste
 | C44 | 2 | - | `/Power/ISNS_N` |
 | C45 | 1 | - | `+3V3` |
 | C45 | 2 | - | `GND` |
+| C46 | 1 | - | `+5V` |
+| C46 | 2 | - | `GND` |
 | C47 | 1 | - | `BOOST_EN` |
 | C47 | 2 | - | `GND` |
 | D1 | 1 | K | `/Power/STAT` |
@@ -247,6 +252,9 @@ battery connector all live here now (J1/R5/R6 were moved off Control as requeste
 | D3 | 4 | I/O2 | `USB_DM` |
 | D3 | 5 | VBUS | `/Power/VBUS` |
 | D3 | 6 | I/O1 | `USB_DP` |
+| D6 | 1 | A | `/Power/GATE` |
+| D6 | 2 | NC | *(no connect)* |
+| D6 | 3 | K | `/Power/BAT_P` |
 | F1 | 1 | - | `/Power/VBUS` |
 | F1 | 2 | - | `/Power/VBUS_F` |
 | J1 | A1 | GND | `GND` |
@@ -255,15 +263,15 @@ battery connector all live here now (J1/R5/R6 were moved off Control as requeste
 | J1 | A6 | D+ | `USB_DP` |
 | J1 | A7 | D- | `USB_DM` |
 | J1 | A9 | VBUS | `/Power/VBUS` |
+| J1 | A12 | GND | `GND` |
 | J1 | B1 | GND | `GND` |
 | J1 | B4 | VBUS | `/Power/VBUS` |
 | J1 | B5 | CC2 | `/Power/CC2` |
 | J1 | B6 | D+ | `USB_DP` |
 | J1 | B7 | D- | `USB_DM` |
 | J1 | B9 | VBUS | `/Power/VBUS` |
-| J1 | SH | SHIELD | `GND` |
-| J1 | A12 | GND | `GND` |
 | J1 | B12 | GND | `GND` |
+| J1 | SH | SHIELD | `GND` |
 | J2 | 1 | Pin_1 | `/Power/BAT_RAW` |
 | J2 | 2 | Pin_2 | `GND` |
 | L2 | 1 | 1 | `/Power/SW_CHG` |
@@ -387,7 +395,6 @@ battery connector all live here now (J1/R5/R6 were moved off Control as requeste
 | U15 | 9 | IN- | `/Power/ISNS_N` |
 | U15 | 10 | IN+ | `/Power/ISNS_P` |
 
-
 ## 4. Control sheet
 
 RP2354A minimum system (2 MB of QSPI NOR is stacked inside the package; the QSPI
@@ -480,13 +487,13 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | C69 | 2 | - | `GND` |
 | C70 | 1 | - | `+3V3` |
 | C70 | 2 | - | `GND` |
-| C73 | 1 | - | `/Control/SD_SENSE` |
-| C73 | 2 | - | `GND` |
 | C71 | 1 | - | `/Control/SD_3V3` |
 | C71 | 2 | - | `GND` |
 | C72 | 1 | - | `/Control/SD_3V3` |
 | C72 | 2 | - | `GND` |
-| D4 | 1 | K | `/RESET` |
+| C73 | 1 | - | `/Control/SD_SENSE` |
+| C73 | 2 | - | `GND` |
+| D4 | 1 | K | `RESET` |
 | D4 | 2 | A | `/Control/ESP_EN` |
 | D5 | 1 | K1 | `/Control/SD_CLK` |
 | D5 | 2 | A | `GND` |
@@ -494,9 +501,6 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | D5 | 4 | K3 | `/Control/SD_DAT0` |
 | D5 | 5 | A | `GND` |
 | D5 | 6 | K4 | `/Control/SD_CS` |
-| D6 | 1 | A | `/Power/GATE` |
-| D6 | 2 | NC | *(no connect)* |
-| D6 | 3 | K | `/Power/BAT_P` |
 | FB1 | 1 | - | `+3V3` |
 | FB1 | 2 | - | `/Control/3V3A` |
 | J3 | 1 | Pin_1 | `+3V3` |
@@ -560,10 +564,10 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | R52 | 2 | - | `Net-(U16-QOD)` |
 | R53 | 1 | - | `/Control/SD_CLK` |
 | R53 | 2 | - | `GND` |
-| R55 | 1 | - | `Net-(U2-GPIO8)` |
-| R55 | 2 | - | `+3V3` |
 | R54 | 1 | - | `/Control/SD_3V3` |
 | R54 | 2 | - | `/Control/SD_SENSE` |
+| R55 | 1 | - | `Net-(U2-GPIO8)` |
+| R55 | 2 | - | `+3V3` |
 | SW2 | 1 | 1 | `RESET` |
 | SW2 | 2 | 2 | `GND` |
 | SW3 | 1 | 1 | `/Control/QSPI_SS` |
@@ -622,12 +626,12 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | U1 | 52 | USB_DP | `USB_DP` |
 | U1 | 53 | USB_OTP_VDD | `+3V3` |
 | U1 | 54 | QSPI_IOVDD | `+3V3` |
-| U1 | 55 | QSPI_SD3 | *(unconnected)* |
-| U1 | 56 | QSPI_SCLK | *(unconnected)* |
-| U1 | 57 | QSPI_SD0 | *(unconnected)* |
-| U1 | 58 | QSPI_SD2 | *(unconnected)* |
-| U1 | 59 | QSPI_SD1 | *(unconnected)* |
-| U1 | 60 | /QSPI_SS | `/Control/QSPI_SS` |
+| U1 | 55 | QSPI_SD3 | *(no connect)* |
+| U1 | 56 | QSPI_SCLK | *(no connect)* |
+| U1 | 57 | QSPI_SD0 | *(no connect)* |
+| U1 | 58 | QSPI_SD2 | *(no connect)* |
+| U1 | 59 | QSPI_SD1 | *(no connect)* |
+| U1 | 60 | ~{QSPI_SS} | `/Control/QSPI_SS` |
 | U1 | 61 | GND | `GND` |
 | U2 | 1 | ANT | `/Control/ANT` |
 | U2 | 2 | VDDA3P3 | `/Control/3V3A` |
@@ -642,7 +646,7 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | U2 | 11 | MTDI | *(no connect)* |
 | U2 | 12 | MTCK | *(no connect)* |
 | U2 | 13 | MTDO | *(no connect)* |
-| U2 | 14 | GPIO8 | `Net-(U2-GPIO8)` (R55) |
+| U2 | 14 | GPIO8 | `Net-(U2-GPIO8)` |
 | U2 | 15 | GPIO9 | `/Control/ESP_BOOT` |
 | U2 | 16 | GPIO12 | *(no connect)* |
 | U2 | 17 | GPIO13 | *(no connect)* |
@@ -688,7 +692,7 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | U16 | 1 | IN | `+3V3` |
 | U16 | 2 | GND | `GND` |
 | U16 | 3 | ON | `/Control/SD_PWR_EN` |
-| U16 | 4 | QOD | *(no connect)* |
+| U16 | 4 | NC | *(no connect)* |
 | U16 | 5 | QOD | `Net-(U16-QOD)` |
 | U16 | 6 | OUT | `/Control/SD_3V3` |
 | X1 | 1 | 1 | `/Control/XIN` |
@@ -697,7 +701,6 @@ data/clock pins are deliberately open), microSD slot (`J4` + `U16` + `D5` +
 | X1 | 4 | 4 | `GND` |
 | X2 | 1 | 1 | `/Control/X2_P2` |
 | X2 | 2 | 2 | `/Control/X2_N` |
-
 
 ## 4b. microSD subsystem — what each part is for, and why it is this way
 
@@ -1043,6 +1046,7 @@ datasheets cited in §10.
 | U1 GPIO0/1, 12–15, 24, 25 | 8 spare GPIOs left, all PIO/ADC capable — keep two for a future button pair and the pack NTC if a 3-wire pack is ever used. GPIO20–23 are the microSD bus and GPIO26/27/28 are its detect, power enable and rail sense (§4b), so they are **not** spare any more; if a future feature needs PIO, count these as taken |
 | J4 pads 1 and 8 (card DAT1/DAT2) | 1-bit SPI never uses them, and 4-bit SDIO needs the four data lines consecutive with CLK at D0−2, which is incompatible with the SPI0 hardware set on GPIO20–23 — so 4-bit is a board revision, not a firmware option (§4b) |
 | U16 pad 4 (NC) | datasheet NC; the symbol types it no_connect, so ERC stays clean |
+| D6 pin 2 (NC) | SOT-23 pin 2 is the package's unused electrode; only pins 1/3 (gate clamp) are wired |
 | U2 GPIO0/1 (XTAL_32K), GPIO2/3, 8/12–15, MTMS/MTDI/MTCK/MTDO, SDIO group | 40 MHz main crystal is the only one required; the 32.768 kHz RTC crystal is optional and omitted (internal 136 kHz RC). JTAG/SDIO left as pads if you want them later |
 | U2 GPIO12/13 (USB) | the USB-C port belongs to the RP2354A; the ESP32-C6 is flashed over UART1 by the RP2354A. If you want a second, independent USB, that needs a switch or a second connector — not populated |
 | Unused ESP32-C6 inputs (GPIO0-3, 12-15, JTAG, SDIO group; GPIO8 now has R55) | left floating in hardware, which is what Espressif's own reference boards do. **Firmware must set every unused pin to an input with a weak pull** (ESP-IDF does this in `esp_intr`/`gpio_init` if asked), otherwise a floating CMOS input can cost standby current. If you would rather solve it in hardware, fit 100 k pull-downs on GPIO8 and GPIO15 (both are strap pins whose default is "floating") |
@@ -1106,9 +1110,9 @@ datasheets cited in §10.
 * **Corrected three passive MPNs the review caught:** C73 was a `CL05A104` (100 nF) on a 10 n
   value → now `CL05A103`; C6 and C71 carried `CL05A106` (a 0402 code) on 0603 footprints → now
   `CL10A106`. Values and footprints unchanged, only the manufacturer codes now agree with them.
-* The board still needs an **F8 update** for these: remove C13, add D6, and let D4's two pads
-  refill nets. That is the user's PCB-editor step; the schematic and every netlist-derived table
-  here already reflect the corrected state (ERC 0/0/0, netlist now 758 / 421 / 41 after the D6 and R55 work).
+* The board **F8 update is done**: C13 removed, D6 on the board, and every pad re-netted from
+  the netlist (pad-by-pad check, 0 missing). The schematic and every netlist-derived table here
+  match the board: ERC 0 violations, DRC 0 violations, netlist 758 / 421 / 41.
 
 * Erratum RP2350-E9 is noted as fixed in the A3 stepping (datasheet Appendix C.2.1); `R53` stays
   regardless since stock silicon revision is not the design's problem to track.
@@ -1199,6 +1203,7 @@ Checks run on the assembled project:
 ```
 kicad-cli sch erc --severity-all u-till.kicad_sch → 0 violations (0 errors, 0 warnings)
 kicad-cli sch export netlist u-till.kicad_sch     → 758 components, 421 nets, 41 no-connects
+kicad-cli pcb drc  --severity-all u-till.kicad_pcb → 0 violations (499 unconnected = unrouted nets)
 ```
 
 Cross-checks used to write §4b, all from the primary documents rather than from memory:

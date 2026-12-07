@@ -158,6 +158,10 @@ def missing_models() -> list[str]:
     """
     text = BOARD.read_text(encoding="utf-8", errors="replace")
     refs = re.findall(r'\(model "([^"]+)"', text)
+    # The board refers to a few vendor models that are not in the system
+    # KiCad package. Like Lamoka1-DEV-Brain, keep tracked copies under the
+    # project's components/3dmodels and resolve system-model refs there first.
+    local_models = BOARD.parent / "components" / "3dmodels"
     vars = {
         "KIPRJMOD": BOARD.parent,
         "KICAD10_3DMODEL_DIR": Path("/usr/share/kicad/3dmodels"),
@@ -170,6 +174,12 @@ def missing_models() -> list[str]:
     missing = []
     for ref in set(refs):
         path = ref
+        if "${KICAD10_3DMODEL_DIR}" in path or "${KICAD9_3DMODEL_DIR}" in path:
+            # prefer the tracked in-repo copy, fall back to the system package
+            stem = Path(path).name
+            local = local_models / stem
+            if local.exists():
+                continue
         for name, base in vars.items():
             path = path.replace("${%s}" % name, str(base))
         if "$" in path:            # unknown variable: cannot verify
