@@ -37,7 +37,7 @@ env:
   BOARD: u-till
   IBOM_NAME: u-till
   ERC_BASELINE: "0"
-  DRC_BASELINE: "544"        # every "; error" line, including the unconnected pads
+  DRC_BASELINE: "499"        # every "; error" line, including the unconnected pads
   UNCONNECTED_BASELINE: "499"
 
 jobs:

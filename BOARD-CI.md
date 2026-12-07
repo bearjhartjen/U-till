@@ -13,7 +13,7 @@ A fork pull request never touches the laptop. Fork PRs run only the hosted `fork
 `.github/workflows/board-checks.yml`, job `board`:
 
 1. **ERC** — `kicad-cli sch erc --severity-all --output reports/erc.rpt`. The schematic is clean today, so the baseline is **0** and any error fails the job.
-2. **DRC** — `kicad-cli pcb drc --severity-all --refill-zones --output reports/drc.rpt`. U-till is mid-layout, so the baseline is **544** `; error` lines, of which **499** are unconnected pads. The job fails only when either count rises; `--refill-zones` stops a stale zone fill from turning one real clearance into hundreds.
+2. **DRC** — `kicad-cli pcb drc --severity-all --refill-zones --output reports/drc.rpt`. U-till is mid-layout, so the baseline is **499** `; error` lines, all of them unconnected pads. The job fails only when either count rises; `--refill-zones` stops a stale zone fill from turning one real clearance into hundreds.
 3. **Schematic PDF** — re-exported to `Build/Schematic_u-till.pdf` only when a `.kicad_sch` changed or the PDF is missing.
 4. **3D renders** — `python3 tools/render_3d.py`. The top-view gate always runs (a clean checkout does not prove the committed pictures are current) and writes all three views only when the top view really changed. Every footprint has a 3D model; any missing model stops the render.
 5. **Interactive BOM** — clones InteractiveHtmlBom at a pinned commit and regenerates `HARDWARE/Kicadfiles/u-till/BOM/u-till.html` headlessly, in place.
@@ -26,7 +26,7 @@ A fork pull request never touches the laptop. Fork PRs run only the hosted `fork
 
 ## The baselines
 
-The baselines are **0 ERC**, **544 DRC error lines** and **499 unconnected pads**. They describe the board as it stands while the layout is being placed and routed, not a finished design. CI catches regressions above those counts. When the layout improves, lower `ERC_BASELINE`, `DRC_BASELINE` and `UNCONNECTED_BASELINE` in `.github/workflows/board-checks.yml` and the two constants in `tools/ci_gate.py` to match. The full reports are always uploaded, so the known items stay visible.
+The baselines are **0 ERC**, **499 DRC error lines** (all unconnected pads) and **499 unconnected pads**. They describe the board as it stands while the layout is being placed and routed, not a finished design. CI catches regressions above those counts. When the layout improves, lower `ERC_BASELINE`, `DRC_BASELINE` and `UNCONNECTED_BASELINE` in `.github/workflows/board-checks.yml` and the two constants in `tools/ci_gate.py` to match. The full reports are always uploaded, so the known items stay visible.
 
 ## Run the checks yourself
 

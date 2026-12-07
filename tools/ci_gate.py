@@ -24,7 +24,7 @@ REPORT = ROOT / "reports" / "gate.xml"
 BOARD_DIR = ROOT / "HARDWARE" / "Kicadfiles" / "u-till"
 BOARD = "u-till"
 ERC_BASELINE = 0
-DRC_BASELINE = 544          # every "; error" line, including unconnected pads
+DRC_BASELINE = 499          # every "; error" line, including unconnected pads
 UNCONNECTED_BASELINE = 499
 
 CASES: list[tuple[str, bool, str, float]] = []
