@@ -52,6 +52,8 @@ report.txt
 # HARDWARE/Mechanical/ carries the assembly model for mechanical integration.
 *.step
 !Mechanical/*.step
+!**/3dmodels/*.step
+!**/3dmodels/*.stp
 *.sweep
 
 ################################
