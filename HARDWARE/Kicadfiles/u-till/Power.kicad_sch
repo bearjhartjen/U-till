@@ -20333,7 +20333,7 @@
 			(do_not_autoplace no)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Value" "BZX84-C8V2"
+		(property "Value" "BZX84-C6V8"
 			(at 90.17 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20343,7 +20343,7 @@
 			(at 86.36 104.14 90) (hide yes) (show_name no) (do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" "https://www.nexperia.com/product/BZX84-C8V2.html"
+		(property "Datasheet" "https://www.nexperia.com/product/BZX84-C6V8.html"
 			(at 86.36 104.14 90) (hide yes) (show_name no) (do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -20351,7 +20351,7 @@
 			(at 86.36 104.14 90) (hide yes) (show_name no) (do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "MPN" "BZX84-C8V2,215"
+		(property "MPN" "BZX84-C6V8,215"
 			(at 86.36 104.14 90) (hide yes) (show_name no) (do_not_autoplace no)
 			(effects (font (size 1.27 1.27)))
 		)

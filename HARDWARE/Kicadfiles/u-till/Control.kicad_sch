@@ -20658,7 +20658,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1PS76SB40,115"
+		(property "Value" "1PS79SB40,115"
 			(at 351.09 386.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20680,7 +20680,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.nexperia.com/product/1PS76SB40,115.html"
+		(property "Datasheet" "https://www.nexperia.com/product/1PS79SB40,115.html"
 			(at 335.28 384.81 0)
 			(hide yes)
 			(show_name no)

@@ -940,7 +940,7 @@ Only these nets cross sheet boundaries. Everything else is local.
 
 `BAT_P`, `GATE`, `SYS`, `VSYS`, `DVDD`, `3V3A`, `QSPI_SS`, `X2_*`, `ESP_*`, `SD_*` are local to one sheet and
 are listed in the tables above. `GATE` is the Q1 control node (U13 side via R26, clamped to `BAT_P` by D6
-at 8.2 V); `D4` ties the Power-sheet `RESET` to the Control-sheet `ESP_EN` so the supervisor reset also
+at 6.8 V class); `D4` ties the Power-sheet `RESET` to the Control-sheet `ESP_EN` so the supervisor reset also
 holds the C6 in reset. `SD_SENSE` is the `SD_3V3` rail behind `R54`: `R54` pin 2, `C73` pin 1 and `U1` pin 42 — not a
 power net. `SD_3V3` is local to **Control**: it exists only between `U16` OUT,
 `R52`, `C71`/`C72` and `J4` pin 4 — it is not a global, on purpose, so nothing can attach to the
@@ -1091,18 +1091,18 @@ datasheets cited in §10.
   anode on `RESET`), so a supervisor `RESET` pull-down could not reach `CHIP_PU` and GPIO6 on
   `ESP_EN` could sink the reset line instead. Now cathode→`/RESET`, anode→`/Control/ESP_EN`,
   which is what §6 and the reset-supervision row always described. The part was also a BAT54A
-  (a dual in SOT-23) on a 2-pad SOD-523; it is now a single 1PS76SB40,115 Schottky.
-* **Added D6, a BZX84-C8V2 gate clamp across Q1.** Package pins are a verified fact, not a
+  (a dual in SOT-23) on a 2-pad SOD-523; it is now a single Schottky — first set to 1PS76SB40,115, which the round-4 check (Nexperia/DigiKey/Mouser listings) proved is **SOD-323**, not SOD-523; the correct SOD-523 sibling is **1PS79SB40,115**, now in the schematic and datasheet URL.
+* **Added D6, a BZX84-C6V8 gate clamp across Q1.** Package pins are a verified fact, not a
   guess: TI SLVSI95B Table 4-1 and onsemi's BZX84 datasheet independently state *SOT-23:
   pin 1 = Anode, pin 2 = No Connection, pin 3 = Cathode* — so D6 uses the library's 3-pin
   `Diode:BZX84Cxx` symbol (its pin numbers equal the physical pad numbers, which a generic
   2-pin zener symbol would mis-map onto pads 1+2), drawn rotated so anode faces the GATE stub
-  and cathode the BAT_P stub. The AO3401A `VGS` absolute maximum is ±20 V
+  and cathode the BAT_P stub. The AO3401A `VGS` absolute maximum is **±12 V** (AOS datasheet, "Gate-Source Voltage ±12 V" — an earlier draft of this document claimed ±20 V; the round-4 review caught it)
   and R26 (a resistor) defines the gate but cannot clamp it; a hot-plug or ESD transient on the
   battery lead can drive `VGS` past that and puncture the oxide permanently. D6 breaks down at
-  8.2 V (cathode to `BAT_P`/source, anode to `GATE`), so a negative-`VGS` spike is clipped at
-  −8.2 V and a positive one at +0.7 V, while the normal −4.2 V operating point is far from the
-  knee and draws no extra current. This is the reverse-polarity FET's one unprotected node.
+  6.1–7.5 V (cathode to `BAT_P`/source, anode to `GATE`), so a negative-`VGS` spike is clipped
+  around −6.8 V — worst-case 7.5 V still leaves a third of the ±12 V limit spare — and a positive
+  one at +0.7 V, while the normal −4.2 V point stays far above the 6.1 V minimum knee and draws no extra current. This is the reverse-polarity FET's one unprotected node.
 * **Corrected three passive MPNs the review caught:** C73 was a `CL05A104` (100 nF) on a 10 n
   value → now `CL05A103`; C6 and C71 carried `CL05A106` (a 0402 code) on 0603 footprints → now
   `CL10A106`. Values and footprints unchanged, only the manufacturer codes now agree with them.
@@ -1288,7 +1288,7 @@ Control is the only one).
   not a firmware one.**
 * **D6 is a soft clamp, and that is the honest description.** The zener current loop is
   BAT_P → D6 → gate node → R26 100 k → GND, so at µs hot-plug slew the device self-balances
-  well below its 8.2 V nominal before appreciable current flows — which is what keeps the
+  well below its 6.8 V nominal before appreciable current flows — which is what keeps the
   nA-level standby leakage claim true at 4.2 V across a non-conducting zener. At ns ESD slew the
   junction capacitance couples part of the edge onto the gate; the AO3401A's own ESD class plus
   §12 step 16 decide whether that is acceptable. A hard TVS on the cell rail would clamp better
