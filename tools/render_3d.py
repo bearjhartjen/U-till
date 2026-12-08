@@ -22,6 +22,7 @@ check; ~40 s when all three views need re-rendering.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -127,12 +128,16 @@ def prune_orphans() -> None:
     keep = {p.name for p in (TOP, BOTTOM, ISO)}
     keep |= {p.with_suffix(".webp").name for p in (TOP, BOTTOM, ISO)}
     proc = subprocess.run(
-        ["git", "ls-files", "--", str(IMAGES)],
+        ["git", "ls-files", "-z", "--", str(IMAGES)],
         cwd=REPO, capture_output=True, text=True,
     )
-    for line in proc.stdout.splitlines():
-        rel = Path(line)
+    for entry in proc.stdout.split("\0"):
+        if not entry:
+            continue
+        rel = Path(entry)
         if rel.parent != IMAGES.relative_to(REPO) or "render" not in rel.name.lower():
+            continue
+        if not rel.name.startswith("u-till-render-"):
             continue
         if rel.name in keep:
             continue
@@ -146,7 +151,7 @@ def check_readme_images() -> list[str]:
     if not readme.exists():
         return []
     text = readme.read_text(encoding="utf-8", errors="replace")
-    refs = re.findall(r'(?:src="|\]\()\.?/?(Images/[^")\s]+)', text)
+    refs = re.findall(r'(?:src="|srcset="|\]\()\.?/?(Images/[^")\s]+)', text)
     return [r for r in refs if not (REPO / r).exists()]
 
 
@@ -163,10 +168,11 @@ def missing_models() -> list[str]:
     # project's components/3dmodels and resolve system-model refs there first.
     local_models = BOARD.parent / "components" / "3dmodels"
     vars = {
-        "KIPRJMOD": BOARD.parent,
-        "KICAD10_3DMODEL_DIR": Path("/usr/share/kicad/3dmodels"),
-        "KICAD9_3DMODEL_DIR": Path("/usr/share/kicad/3dmodels"),
-        "KISYSMOD": Path("/usr/share/kicad/3dmodels"),
+        "KIPRJMOD": Path(os.environ.get("KIPRJMOD", str(BOARD.parent))),
+        "KICAD10_3DMODEL_DIR": Path(os.environ.get("KICAD10_3DMODEL_DIR", "/usr/share/kicad/3dmodels")),
+        "KICAD9_3DMODEL_DIR": Path(os.environ.get("KICAD9_3DMODEL_DIR", "/usr/share/kicad/3dmodels")),
+        "KICAD8_3DMODEL_DIR": Path(os.environ.get("KICAD8_3DMODEL_DIR", "/usr/share/kicad/3dmodels")),
+        "KISYSMOD": Path(os.environ.get("KISYSMOD", "/usr/share/kicad/3dmodels")),
     }
     for env, path in vars.items():
         if not path.exists():
@@ -224,11 +230,11 @@ def main() -> int:
         stale = args.force or not TOP.exists() or changed(TOP, new_top)
         if not stale:
             print("render_3d: top view unchanged, keeping existing renders.")
-            return 0
+            return 1 if problems else 0
 
         if args.check:
             print("render_3d: top view CHANGED (would re-render all three).")
-            return 0
+            return 1 if problems else 0
 
         print("render_3d: visible change, rendering bottom + iso...", flush=True)
         new_bottom = tmpdir / "bottom.png"

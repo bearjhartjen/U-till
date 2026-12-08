@@ -21,12 +21,12 @@ A fork pull request never touches the laptop. Fork PRs run only the hosted `fork
 ## Push vs pull request
 
 - **Push to `master`**: the job commits the regenerated files itself as `github-actions[bot]` with `[skip ci]`, so the artifacts in the repo always match the board. That commit step runs even when ERC or DRC fails, so a red check cannot leave the published renders stale.
-- **Pull request from a branch in this repo**: the job regenerates the same files and **fails** if they differ from what was committed, printing the command to run.
+- **Pull request from a branch in this repo**: the job regenerates the same files and **fails** if they differ from what was committed, telling you to run the board checks locally and commit the result.
 - **Fork pull request**: hosted file check only (security: fork code must not run on the laptop).
 
 ## The baselines
 
-The baselines are **0 ERC**, **499 DRC error lines** (all unconnected pads) and **499 unconnected pads**. They describe the board as it stands while the layout is being placed and routed, not a finished design. CI catches regressions above those counts. When the layout improves, lower `ERC_BASELINE`, `DRC_BASELINE` and `UNCONNECTED_BASELINE` in `.github/workflows/board-checks.yml` and the two constants in `tools/ci_gate.py` to match. The full reports are always uploaded, so the known items stay visible.
+The baselines are **0 ERC**, **499 DRC error lines** (all unconnected pads) and **499 unconnected pads**. They describe the board as it stands while the layout is being placed and routed, not a finished design. CI catches regressions above those counts. When the layout improves, lower `ERC_BASELINE`, `DRC_BASELINE` and `UNCONNECTED_BASELINE` in `.github/workflows/board-checks.yml` and the three matching constants in `tools/ci_gate.py` to match. `tools/ci_gate.py` holds the same three values and its workflow check fails if they drift from the workflow env. The full reports are always uploaded, so the known items stay visible.
 
 ## Run the checks yourself
 
@@ -37,13 +37,15 @@ mkdir -p reports
 kicad-cli sch erc --severity-all --output reports/erc.rpt "HARDWARE/Kicadfiles/u-till/u-till.kicad_sch"
 kicad-cli pcb drc --severity-all --refill-zones --output reports/drc.rpt "HARDWARE/Kicadfiles/u-till/u-till.kicad_pcb"
 python3 tools/render_3d.py            # always checks the top view; writes only if it changed
-python3 tools/ci_gate.py              # the same checks CI uses, as a gate
+python3 tools/ci_gate.py              # ERC/DRC baselines plus workflow structure checks
 ```
 
 Interactive BOM:
 
 ```sh
-git clone --depth 1 https://github.com/openscopeproject/InteractiveHtmlBom /tmp/ibom
+git init -q /tmp/ibom
+git -C /tmp/ibom fetch -q --depth 1 https://github.com/openscopeproject/InteractiveHtmlBom.git 363d5df487cb7d9ed34d2e4b3288683835f00dce
+git -C /tmp/ibom checkout -q FETCH_HEAD
 INTERACTIVE_HTML_BOM_NO_DISPLAY=1 python3 /tmp/ibom/InteractiveHtmlBom/generate_interactive_bom.py \
   --no-browser --dest-dir BOM --name-format u-till "HARDWARE/Kicadfiles/u-till/u-till.kicad_pcb"
 ```

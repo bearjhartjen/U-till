@@ -3,7 +3,8 @@
 # Run once from anywhere inside the repo:  tools/install-hooks.sh
 
 set -e
-repo=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
+script=$(readlink -f "$0")
+repo=$(git -C "$(dirname "$script")/.." rev-parse --show-toplevel)
 cd "$repo"
 
 chmod +x .githooks/pre-commit tools/render_3d.py

@@ -51,3 +51,10 @@
 
 # KiCad session lock files (per-session state, never source)
 *.lck linguist-generated=true
+
+# Binary assets: never apply text normalization (the tracked STEP models carry CRLF)
+*.step -text
+*.stp  -text
+*.png  -text
+*.webp -text
+*.pdf  -text

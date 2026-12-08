@@ -64,6 +64,24 @@ def check_workflow() -> None:
         case("the workflow is a mapping", False, repr(type(doc)))
         return
 
+    # Fix 4: baseline drift check
+    env = doc.get("env") or {}
+    case(
+        "workflow env ERC_BASELINE matches module",
+        str(env.get("ERC_BASELINE")) == str(ERC_BASELINE),
+        f"wf={env.get('ERC_BASELINE')!r} module={ERC_BASELINE}",
+    )
+    case(
+        "workflow env DRC_BASELINE matches module",
+        str(env.get("DRC_BASELINE")) == str(DRC_BASELINE),
+        f"wf={env.get('DRC_BASELINE')!r} module={DRC_BASELINE}",
+    )
+    case(
+        "workflow env UNCONNECTED_BASELINE matches module",
+        str(env.get("UNCONNECTED_BASELINE")) == str(UNCONNECTED_BASELINE),
+        f"wf={env.get('UNCONNECTED_BASELINE')!r} module={UNCONNECTED_BASELINE}",
+    )
+
     jobs = doc.get("jobs") or {}
     board = jobs.get("board") or {}
     runs_on = board.get("runs-on") or []
@@ -82,6 +100,16 @@ def check_workflow() -> None:
         guard,
     )
 
+    for job_name, job in jobs.items():
+        for step in job.get("steps") or []:
+            if "actions/checkout" in str(step.get("uses") or ""):
+                persisted = (step.get("with") or {}).get("persist-credentials")
+                case(
+                    f"{job_name}: the checkout does not persist credentials",
+                    persisted is False,
+                    repr(persisted),
+                )
+
     steps = "\n".join(str(step.get("run") or "") for step in board.get("steps") or [])
     for command, name in (
         ("kicad-cli sch erc", "ERC"),
@@ -89,7 +117,8 @@ def check_workflow() -> None:
         ("kicad-cli sch export pdf", "the schematic render"),
         ("tools/render_3d.py", "the 3D renders"),
         ("generate_interactive_bom.py", "the iBOM"),
-        ("git push origin", "the artifact commit on a push"),
+        ("git push", "the artifact commit on a push"),
+        ("x-access-token", "the artifact push is authenticated explicitly"),
         ("ERC_BASELINE", "the ERC baseline"),
         ("DRC_BASELINE", "the DRC baseline"),
         ("UNCONNECTED_BASELINE", "the unconnected baseline"),
@@ -104,10 +133,28 @@ def check_workflow() -> None:
         "the workflow links the private KiCad libraries before checking",
         "KiCad library folder" in steps,
     )
-    case(
-        "a failed check still runs the renders",
-        "success() || failure()" in str(board.get("steps") or ""),
-    )
+    # Fix 3: render steps must keep running after failure and check checkout outcome
+    for step in board.get("steps") or []:
+        run_text = str(step.get("run") or "")
+        if "kicad-cli sch export pdf" in run_text or "tools/render_3d.py" in run_text:
+            if_text = str(step.get("if") or "")
+            step_name = str(step.get("name") or ("render step: " + run_text.strip().splitlines()[0][:60]))
+            case(
+                f"render step keeps running after failure: {step_name}",
+                ("success() || failure()" in if_text) and ("steps.checkout.outcome" in if_text),
+                if_text,
+            )
+    # Fix 5: DRC step still runs after a failed ERC
+    for step in board.get("steps") or []:
+        run_text = str(step.get("run") or "")
+        if "kicad-cli pcb drc" in run_text:
+            if_text = str(step.get("if") or "")
+            case(
+                "DRC step still runs after a failed ERC",
+                "success() || failure()" in if_text,
+                if_text,
+            )
+            break
     case(
         "fork pull requests still get the hosted render check",
         "fork-check" in jobs,
@@ -161,12 +208,9 @@ def check_reports() -> None:
             f"{len(errors)} error(s), baseline {DRC_BASELINE}",
         )
         match = re.search(r"Found (\d+) unconnected", text)
-        unconnected = int(match.group(1)) if match else -1
-        case(
-            "DRC has no new unconnected items above the baseline",
-            unconnected <= UNCONNECTED_BASELINE,
-            f"{unconnected} unconnected, baseline {UNCONNECTED_BASELINE}",
-        )
+        unconnected = int(match.group(1)) if match else None
+        case("the DRC report has an unconnected count", unconnected is not None, "no 'Found N unconnected' line")
+        case("DRC has no new unconnected items above the baseline", unconnected is not None and unconnected <= UNCONNECTED_BASELINE, f"{unconnected} unconnected, baseline {UNCONNECTED_BASELINE}")
 
 
 def write_report() -> int:
@@ -176,7 +220,7 @@ def write_report() -> int:
         f'<testsuite name="board-ci" tests="{len(CASES)}" failures="{failures}">',
     ]
     for name, passed, detail, seconds in CASES:
-        lines.append(f'  <testcase name="{escape(name)}" time="{seconds:.3f}">')
+        lines.append('  <testcase name="' + escape(name, {'"': '&quot;'}) + f'" time="{seconds:.3f}">')
         if not passed:
             lines.append(
                 '    <failure message="'

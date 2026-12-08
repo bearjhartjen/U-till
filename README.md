@@ -25,4 +25,45 @@
 ---
 
 ## Brief overview
-U-till is a completely open source handheld device, aiming to put as many features and uses into a fully transparent pocketable device for the benefit of the people, not a big private company. The main display is a 300 “Neo-pixel” matrix with a 3:4 aspect ratio and a 120 degree (per pixel) viewing angle. For main device interaction, we have a D-pad, two select buttons, and a menu button (positioning is similar to the Nintendo Game boy). This device runs on an RP2354A, has an expanded storage option via micro SD card, connects to the onboard ESP32-C6FH4 for wireless communication, and includes a highway of I2C communication lines with different IC’s dedicated to independent functions. You can interface with firmware and charge U-till with its USB-C connector. U-tills stock firmware, implements a current limit for charging the LiPo battery, this will hopefully negate serious heat generation in turn extending overall battery longevity.
+U-till is intended to be an open handheld device, thrown into existence with the goal of creating a truly open, repeatable, and "radical" product. 
+
+--- 
+
+## Status 
+U-till is still in concept territory (system design is still in progres) 
+Versioning markers appear on unit PCB silkscreen and Github releases
+
+---
+
+## Features 
+This unit includes a 300 RGB LED pixel matrix for display, a portable game console style button layout, and USB-C connector for charging and software access
+
+---
+
+## Getting started
+We aren't going to try to push this product onto you, if you think it's cool, consider giving this repo a star. Refer to our contributing file for information on how to help out if you are so inclined. We use PCBWay share projects community and a step by step guide to give users a more streamlined process of ordering, that will be released when we have gotten a unit working
+
+---
+
+## Bill of materials
+To view our full components list for the U-till unit, check out our CSV file, or the interactive BOM
+
+--- 
+
+## Design files
+All Kicad files are included in this repository here
+
+---
+
+## Safety
+To the best of our knowledge and review, everything we explicity release as a working unit, is free from dangerous or hazzardous properties, with that being said, we do encourage users to conduct their own verification
+
+---
+
+## Licensing
+This repository and all applicable contents are licensed under the CERN-OHL-W-2.0 license and the GPL-3.0 license
+
+--- 
+
+## Contact
+This repository is managed by Flamingo & Cactus group, an organization dedicated to providing optimal and just experiences to as many people possible. You can contact us at Flamingoncactusgroup@gmail.com, or head to our website and fill out a contact form on there. Both will end up in our inbox and will be viewed within a week. 

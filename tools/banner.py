@@ -84,7 +84,7 @@ def build():
     blocks = [figlet(line) for line in LINES]
     width = max(len(r) for block in blocks for r in block)
     canvas_w = int(MARGIN_X * 2 + width * CHAR_W + 10)
-    canvas_h = int(TOP_Y + len(blocks) * (10 * LINE_H) + (len(blocks) - 1) * BLOCK_GAP + 14)
+    canvas_h = int(TOP_Y + sum(len(block) * LINE_H for block in blocks) + (len(blocks) - 1) * BLOCK_GAP + 14)
 
     parts = []
     y = TOP_Y

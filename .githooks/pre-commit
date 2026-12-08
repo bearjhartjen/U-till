@@ -27,6 +27,6 @@ else
     python3 "$repo/tools/render_3d.py"
 fi
 
-# -A so a render the script deleted (stale file) is staged as a deletion.
-git add -A -- Images
+# -A so a render the script deleted (stale file) is staged as a deletion (only u-till render outputs).
+git add -A -- 'Images/u-till-render-*'
 # exit status of the renderer must not be masked by git add
