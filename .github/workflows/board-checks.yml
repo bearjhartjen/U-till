@@ -149,20 +149,28 @@ jobs:
         if: (success() || failure()) && steps.checkout.outcome == 'success'
         run: |
           set -euo pipefail
-          # The board refers to two vendor models that are not in the system
-          # KiCad package (${KICAD10_3DMODEL_DIR}/Inductor_SMD/L_Coilcraft_XxL4020.step,
-          # Package_DFN_QFN/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step). They are
-          # tracked in-repo under components/3dmodels (like Lamoka1-DEV-Brain);
-          # link them into the system model dirs kicad-cli resolves. Use the
-          # user dir so no root access is needed on the runner.
-          models="$BOARD_DIR/components/3dmodels"
-          for var in KICAD10_3DMODEL_DIR KICAD9_3DMODEL_DIR; do
-            sysdir="\${${var}:-$HOME/.local/share/kicad/10.0/3dmodels}"
+          # The board refers to a few vendor models by ${KICAD10_3DMODEL_DIR}/...
+          # paths that may not exist in the runner's KiCad package. They are
+          # tracked in-repo under components/3dmodels; link them into the system
+          # model dirs kicad-cli resolves. Use the user dir so no root access is
+          # needed on the runner.
+          models="$PWD/$BOARD_DIR/components/3dmodels"
+          for var in KICAD10_3DMODEL_DIR KICAD9_3DMODEL_DIR KICAD8_3DMODEL_DIR; do
+            sysdir="${!var:-}"
+            if [ -z "$sysdir" ]; then
+              case "$var" in
+                KICAD10_3DMODEL_DIR) sysdir="$HOME/.local/share/kicad/10.0/3dmodels" ;;
+                KICAD9_3DMODEL_DIR)  sysdir="$HOME/.local/share/kicad/9.0/3dmodels" ;;
+                *)                   continue ;;
+              esac
+            fi
             mkdir -p "$sysdir/Inductor_SMD.3dshapes" "$sysdir/Package_DFN_QFN.3dshapes"
-            ln -sf "../../$models/L_Coilcraft_XxL4020.step" \
+            ln -sf "$models/L_Coilcraft_XxL4020.step" \
               "$sysdir/Inductor_SMD.3dshapes/L_Coilcraft_XxL4020.step"
-            ln -sf "../../$models/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step" \
+            ln -sf "$models/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step" \
               "$sysdir/Package_DFN_QFN.3dshapes/QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm.step"
+            ln -sf "$models/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step" \
+              "$sysdir/Package_DFN_QFN.3dshapes/TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm.step"
             echo "linked $var -> $sysdir"
           done
           python3 tools/render_3d.py
