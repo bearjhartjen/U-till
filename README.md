@@ -30,7 +30,7 @@ U-till is intended to be an open handheld device, thrown into existence with the
 --- 
 
 ## Status 
-U-till is still in concept territory (system design is still in progres) 
+U-till is still in concept territory (system design is still in progress) 
 Versioning markers appear on unit PCB silkscreen and Github releases
 
 ---
@@ -56,7 +56,7 @@ All Kicad files are included in this repository here
 ---
 
 ## Safety
-To the best of our knowledge and review, everything we explicity release as a working unit, is free from dangerous or hazzardous properties, with that being said, we do encourage users to conduct their own verification
+To the best of our knowledge and review, everything we explicitly release as a working unit, is free from dangerous or hazardous properties, with that being said, we do encourage users to conduct their own verification
 
 ---
 
