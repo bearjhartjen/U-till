@@ -1,36 +1,17 @@
 <p align="center">
-
-  <a href="https://github.com/bearjhartjen/U-till">
-
-    <picture>
-
-      <source media="(prefers-color-scheme: dark)" srcset="Images/u-till-header-dark.svg">
-
-      <img alt="U-till" src="Images/u-till-header-light.svg" width="534">
-
-    </picture>
-
-  </a>
-
+<a href="https://github.com/bearjhartjen/U-till">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="Images/u-till-header-dark.svg">
+<img alt="U-till" src="Images/u-till-header-light.svg" width="534">
+</picture>
+</a>
 </p>
-
-
 
 <p align="center">
-
-  <img
-
-    src="Images/u-till-render-iso.png"
-
-    alt="U-till"
-
-    width="500"
-
-  >
-
-  <br>
-
+<img src="Images/u-till-render-iso.png" alt="U-till" width="500">
+<br>
 </p>
+
 
 
 
