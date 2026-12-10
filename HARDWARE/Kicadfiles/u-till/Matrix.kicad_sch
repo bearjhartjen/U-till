@@ -30734,6 +30734,82 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
+		(at 265.43 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "169b1b2a-8248-4240-98bd-2f05a803b407")
+		(property "Reference" "#PWR01360"
+			(at 265.43 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 263.144 79.756 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 265.43 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 265.43 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 265.43 82.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8eb4a397-2a51-4b5a-81b0-64eeb6f67142")
+		)
+		(instances
+			(project "u-till"
+				(path "/d5f38e92-2749-4876-8376-c98f688e7971/25eb55f3-dcd5-43d4-935d-47544fcb678e"
+					(reference "#PWR01360")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
 		(at 149.86 273.05 0)
 		(unit 1)
 		(body_style 1)
@@ -89150,82 +89226,6 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 265.43 82.55 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "72e5ccbd-64b6-4df3-9534-2f7b35ef7dca")
-		(property "Reference" "#PWR1304"
-			(at 265.43 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 265.43 80.01 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 265.43 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 265.43 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 265.43 82.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "eb8cb96b-7d75-4fab-b365-e8942b7c5aaa")
-		)
-		(instances
-			(project "u-till"
-				(path "/d5f38e92-2749-4876-8376-c98f688e7971/25eb55f3-dcd5-43d4-935d-47544fcb678e"
-					(reference "#PWR1304")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
 		(at 306.07 242.57 0)
 		(unit 1)
 		(body_style 1)
@@ -103963,7 +103963,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 194.31 80.01 0)
+			(at 192.024 79.756 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -109368,6 +109368,82 @@
 			(project "u-till"
 				(path "/d5f38e92-2749-4876-8376-c98f688e7971/25eb55f3-dcd5-43d4-935d-47544fcb678e"
 					(reference "#PWR1054")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 336.55 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "92a504d6-bf8e-4d75-82fb-256372581a05")
+		(property "Reference" "#PWR01361"
+			(at 336.55 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 334.264 79.756 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 336.55 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 336.55 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 336.55 82.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0f6adb00-9bb7-4e70-83b4-ae99e46aca4d")
+		)
+		(instances
+			(project "u-till"
+				(path "/d5f38e92-2749-4876-8376-c98f688e7971/25eb55f3-dcd5-43d4-935d-47544fcb678e"
+					(reference "#PWR01361")
 					(unit 1)
 				)
 			)
@@ -141849,82 +141925,6 @@
 			(project "u-till"
 				(path "/d5f38e92-2749-4876-8376-c98f688e7971/25eb55f3-dcd5-43d4-935d-47544fcb678e"
 					(reference "#PWR0733")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 336.55 82.55 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "c75a6f4f-9f6a-445e-9b9d-bb206e3b9d3f")
-		(property "Reference" "#PWR1306"
-			(at 336.55 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 336.55 80.01 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 336.55 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 336.55 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 336.55 82.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3c831e1a-4360-4348-a19e-0ba1e41a4fe0")
-		)
-		(instances
-			(project "u-till"
-				(path "/d5f38e92-2749-4876-8376-c98f688e7971/25eb55f3-dcd5-43d4-935d-47544fcb678e"
-					(reference "#PWR1306")
 					(unit 1)
 				)
 			)
