@@ -8,7 +8,10 @@
 </p>
 
 <p align="center">
-<img src="Images/u-till-render-iso.png" alt="U-till" width="500">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="Images/u-till-render-rotate-dark.gif">
+<img src="Images/u-till-render-rotate-light.gif" alt="U-till rotating render" width="500">
+</picture>
 <br>
 </p>
 

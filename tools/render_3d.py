@@ -9,14 +9,15 @@ Run by .githooks/pre-commit, but safe to run by hand:
 
 Rule: the top view is the gate. If a fresh top-view render is visually
 identical to the committed one, nothing is written. Otherwise all three
-views are re-rendered and replaced in place.
+views are re-rendered and replaced in place, and the rotating turntable GIF
+frames are rendered too (one frame per step around the board).
 
 The gate always runs. A clean git checkout is not proof that the committed
 renders are current: the board can be committed without them, which is
 exactly the state a CI checkout starts from.
 
 Needs: kicad-cli (KiCad 9+), python3 + Pillow. ~15-20 s for the top-view
-check; ~40 s when all three views need re-rendering.
+check; ~4-5 min when all three views and the 60 GIF frames need re-rendering.
 """
 
 from __future__ import annotations
@@ -39,6 +40,10 @@ IMAGES = REPO / "Images"
 TOP = IMAGES / "u-till-render-top.png"
 BOTTOM = IMAGES / "u-till-render-bottom.png"
 ISO = IMAGES / "u-till-render-iso.png"
+ROTATE = {
+    "light": IMAGES / "u-till-render-rotate-light.gif",
+    "dark": IMAGES / "u-till-render-rotate-dark.gif",
+}
 
 # --- render settings --------------------------------------------------------
 LONG_EDGE = 1080          # largest image dimension, per user request
@@ -49,6 +54,14 @@ ZOOM_ISO = 1.15
 PRESET = "follow_plot_settings"
 QUALITY = "high"
 ROTATE_ISO = "-45,0,45"
+
+# --- rotating GIF (the README turntable) -------------------------------------
+ROTATE_FRAMES = 60            # one frame per 6 degrees
+ROTATE_CANVAS = (500, 500)    # square: the board sweeps a circle when turning
+ROTATE_ZOOM = 0.4             # fits the diagonal at every yaw angle (0.7 clipped)
+ROTATE_QUALITY = "basic"      # 60 frames must stay cheap in the pre-commit hook
+ROTATE_DELAY_MS = 70          # ~4.2 s per revolution
+ROTATE_PAD = 10               # pixels of margin around the union of the frames
 
 # Pixels whose strongest channel differs by <= DIFF_FLOOR are ignored as
 # render noise. A change below MIN_CHANGED pixels is not visible to a human.
@@ -76,17 +89,24 @@ def find_kicad_cli() -> str:
     return found
 
 
-def render(out: Path, side: str | None, rotate: str | None) -> None:
-    w, h = dims(TOP_RATIO if side in ("top", "bottom") else ISO_RATIO)
+def run_render(
+    out: Path,
+    width: int,
+    height: int,
+    quality: str,
+    zoom: float,
+    side: str | None = None,
+    rotate: str | None = None,
+) -> None:
     cmd = [
         find_kicad_cli(), "pcb", "render", str(BOARD),
         "-o", str(out),
-        "-w", str(w), "-h", str(h),
-        "--quality", QUALITY,
+        "-w", str(width), "-h", str(height),
+        "--quality", quality,
         "--preset", PRESET,
         "--use-board-stackup-colors",   # black mask + HASL pads, as fabricated
         "--background", "transparent",
-        "--zoom", str(ZOOM_TOP if side in ("top", "bottom") else ZOOM_ISO),
+        "--zoom", str(zoom),
     ]
     if side:
         cmd += ["--side", side]
@@ -104,10 +124,107 @@ def render(out: Path, side: str | None, rotate: str | None) -> None:
         sys.exit(1)
 
 
+def render(out: Path, side: str | None, rotate: str | None) -> None:
+    w, h = dims(TOP_RATIO if side in ("top", "bottom") else ISO_RATIO)
+    run_render(out, w, h, QUALITY, ZOOM_TOP if side in ("top", "bottom") else ZOOM_ISO, side, rotate)
+
+
 def write_webp(src: Path, dst: Path) -> None:
     """Write the WebP twin the website links to (small, fast first paint)."""
     with Image.open(src) as im:
         im.save(dst, "WEBP", quality=82, method=6)
+
+
+def render_rotation(tmpdir: Path) -> list[Path]:
+    """Render the turntable frames: one full turn in ROTATE_FRAMES steps."""
+    frames = []
+    for i in range(ROTATE_FRAMES):
+        angle = 360 * i / ROTATE_FRAMES
+        out = tmpdir / f"rotate-{i:02d}.png"
+        run_render(
+            out, ROTATE_CANVAS[0], ROTATE_CANVAS[1], ROTATE_QUALITY,
+            ROTATE_ZOOM, rotate=f"-45,{-angle:.1f},45",
+        )
+        frames.append(out)
+    return frames
+
+
+def build_rotation_gif(frames: list[Path]) -> None:
+    """Assemble the frames into transparent light/dark README turntable GIFs."""
+    rgba_frames = []
+    for path in frames:
+        with Image.open(path) as im:
+            rgba_frames.append(im.convert("RGBA"))
+
+    union = None
+    for im in rgba_frames:
+        box = im.getchannel("A").getbbox()
+        if box is None:
+            continue
+        union = box if union is None else (
+            min(union[0], box[0]), min(union[1], box[1]),
+            max(union[2], box[2]), max(union[3], box[3]),
+        )
+    width, height = rgba_frames[0].size
+    if union is None:
+        union = (0, 0, width, height)
+    crop = (
+        max(0, union[0] - ROTATE_PAD), max(0, union[1] - ROTATE_PAD),
+        min(width, union[2] + ROTATE_PAD), min(height, union[3] + ROTATE_PAD),
+    )
+
+    # Threshold alpha to avoid anti-aliased halo on any background.
+    # Opaque pixels keep their rendered RGB; transparent pixels are zeroed so
+    # they don't pollute the shared palette.
+    prepared = []
+    for im in rgba_frames:
+        im = im.crop(crop)
+        r, g, b, a = im.split()
+        a = a.point(lambda p: 255 if p >= 128 else 0)
+        zero = Image.new("L", im.size, 0)
+        clear = a.point(lambda p: 255 if p == 0 else 0)
+        r = Image.composite(zero, r, clear)
+        g = Image.composite(zero, g, clear)
+        b = Image.composite(zero, b, clear)
+        prepared.append(Image.merge("RGBA", (r, g, b, a)))
+
+    # Shared palette across all frames: 255 content colors + 1 transparent index.
+    strip = Image.new("RGBA", (prepared[0].width, prepared[0].height * len(prepared)))
+    for i, frame in enumerate(prepared):
+        strip.paste(frame, (0, i * frame.height))
+    rgb_strip = Image.new("RGB", strip.size, (0, 0, 0))
+    rgb_strip.paste(strip.convert("RGB"), mask=strip.getchannel("A"))
+    palette_src = rgb_strip.quantize(colors=255, method=Image.Quantize.MEDIANCUT)
+
+    transparent_index = 255
+    gif_frames = []
+    for frame in prepared:
+        rgb = Image.new("RGB", frame.size, (0, 0, 0))
+        rgb.paste(frame.convert("RGB"), mask=frame.getchannel("A"))
+        p = rgb.quantize(palette=palette_src, dither=Image.Dither.NONE)
+        pal = p.getpalette() or []
+        if len(pal) < 768:
+            pal = pal + [0] * (768 - len(pal))
+        p.putpalette(pal)
+        trans = Image.new("P", p.size, transparent_index)
+        trans.putpalette(pal)
+        p = Image.composite(p, trans, frame.getchannel("A"))
+        gif_frames.append(p)
+
+    # Both light/dark files are the same transparent artwork (mirrors the
+    # header SVG pair) so the README <picture> theme switch still works.
+    for name, dst in ROTATE.items():
+        gif_frames[0].save(
+            dst,
+            save_all=True,
+            append_images=gif_frames[1:],
+            duration=ROTATE_DELAY_MS,
+            loop=0,
+            optimize=True,
+            disposal=2,
+            transparency=transparent_index,
+        )
+        print(f"render_3d: wrote {dst.relative_to(REPO)} ({dst.stat().st_size // 1024} KiB)")
 
 
 def changed(a: Path, b: Path) -> bool:
@@ -127,6 +244,7 @@ def prune_orphans() -> None:
     """Delete tracked render images this script no longer produces."""
     keep = {p.name for p in (TOP, BOTTOM, ISO)}
     keep |= {p.with_suffix(".webp").name for p in (TOP, BOTTOM, ISO)}
+    keep |= {p.name for p in ROTATE.values()}
     proc = subprocess.run(
         ["git", "ls-files", "-z", "--", str(IMAGES)],
         cwd=REPO, capture_output=True, text=True,
@@ -241,6 +359,8 @@ def main() -> int:
         new_iso = tmpdir / "iso.png"
         render(new_bottom, "bottom", None)
         render(new_iso, None, ROTATE_ISO)
+        print("render_3d: rendering rotation frames...", flush=True)
+        build_rotation_gif(render_rotation(tmpdir))
 
         for src, dst in ((new_top, TOP), (new_bottom, BOTTOM), (new_iso, ISO)):
             dst.parent.mkdir(parents=True, exist_ok=True)

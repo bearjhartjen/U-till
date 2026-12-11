@@ -14,11 +14,9 @@ name: Board checks
 # On a push the generated files are committed back with [skip ci]. On a pull
 # request the same files are regenerated and the job fails when they differ.
 #
-# U-till is mid-layout: ERC is clean, but the board has known DRC errors and
-# hundreds of unconnected pads because most of the design is not placed or
-# routed yet. CI fails only when a count rises above the baseline, so a real
-# regression is still caught. Lower the baselines as the layout progresses;
-# the full reports are uploaded so the known ones stay visible.
+# Zero tolerance: any ERC error, DRC error or unconnected item fails the job.
+# U-till is mid-layout and has known ones, so expect it red until the board is
+# clean; the full reports are always uploaded so every item stays visible.
 
 on:
   push:
@@ -37,9 +35,8 @@ env:
   BOARD_DIR: HARDWARE/Kicadfiles/u-till
   BOARD: u-till
   IBOM_NAME: u-till
-  ERC_BASELINE: "0"
-  DRC_BASELINE: "499"        # every "; error" line, including the unconnected pads
-  UNCONNECTED_BASELINE: "499"
+  IBOM_PIN: 363d5df487cb7d9ed34d2e4b3288683835f00dce
+  TOP_RENDER: u-till-render-top.png
 
 jobs:
   board:
@@ -64,6 +61,51 @@ jobs:
           kicad-cli version
           python3 -c "import pcbnew, PIL; print('pcbnew', pcbnew.Version(), 'Pillow ok')"
 
+      - name: Did anything board-relevant change?
+        # Docs-only pushes (README, Images, BOARD-CI.md, ...) skip the KiCad
+        # pipeline below. Anything board-relevant, any doubt about the base
+        # commit, or any missing artifact runs the full pipeline as before.
+        id: board_changes
+        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        run: |
+          set -euo pipefail
+          base=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          # No usable base (first push, new branch, force push): run everything.
+          if [ -z "$base" ] || [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "No usable base commit; running the full board pipeline."
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A diff that cannot run must fail open too, not fail the step.
+          if ! changed=$(git diff --name-only "$base"...HEAD -- \
+              HARDWARE tools .github/workflows/board-checks.yml); then
+            echo "Could not diff against the base commit; running the full board pipeline."
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$changed" ]; then
+            echo "Board-relevant files changed; running the full board pipeline."
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Nothing board-relevant changed. The heavy steps are skipped only
+          # when the committed artifacts exist to be current; a clean checkout
+          # alone does not prove that.
+          if [ -f "Build/Schematic_$BOARD.pdf" ] \
+             && [ -f "Images/$TOP_RENDER" ] \
+             && [ -f "$BOARD_DIR/BOM/$IBOM_NAME.html" ]; then
+            echo "Nothing board-relevant changed and the artifacts exist; skipping ERC, DRC, renders and the iBOM."
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Generated artifacts are missing; running the full board pipeline."
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Link the local KiCad libraries
         run: |
           set -euo pipefail
@@ -82,6 +124,7 @@ jobs:
           echo "linked $dst -> $src"
 
       - name: ERC
+        if: steps.board_changes.outputs.relevant != 'false'
         run: |
           set -euo pipefail
           mkdir -p reports
@@ -96,18 +139,15 @@ jobs:
             echo "::error::Could not parse the ERC error count ('$errors')."
             exit 1
           fi
-          echo "ERC errors: $errors (baseline $ERC_BASELINE)"
-          if [ "$errors" -gt "$ERC_BASELINE" ]; then
-            echo "::error::ERC has new errors above the baseline."
+          echo "ERC errors: $errors"
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::ERC has errors."
             grep -B2 -A6 '; error' reports/erc.rpt
             exit 1
           fi
-          if [ "$errors" -lt "$ERC_BASELINE" ]; then
-            echo "::warning::ERC errors are below the baseline; lower ERC_BASELINE."
-          fi
 
       - name: DRC
-        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        if: (success() || failure()) && steps.checkout.outcome == 'success' && steps.board_changes.outputs.relevant != 'false'
         run: |
           set -euo pipefail
           mkdir -p reports
@@ -122,32 +162,26 @@ jobs:
             echo "::error::Could not parse the DRC error count ('$errors')."
             exit 1
           fi
-          echo "DRC errors: $errors (baseline $DRC_BASELINE)"
-          if [ "$errors" -gt "$DRC_BASELINE" ]; then
-            echo "::error::DRC has new errors above the baseline."
+          echo "DRC errors: $errors"
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::DRC has errors."
             grep -B2 -A6 '; error' reports/drc.rpt
             exit 1
-          fi
-          if [ "$errors" -lt "$DRC_BASELINE" ]; then
-            echo "::warning::DRC errors are below the baseline; lower DRC_BASELINE."
           fi
           unconnected=$(grep -oE 'Found [0-9]+ unconnected' reports/drc.rpt | grep -oE '[0-9]+' | head -n1 || true)
           if [ -z "$unconnected" ]; then
             echo "::error::Could not find 'Found N unconnected' in reports/drc.rpt."
             exit 1
           fi
-          echo "Unconnected items: $unconnected (baseline $UNCONNECTED_BASELINE)"
-          if [ "$unconnected" -gt "$UNCONNECTED_BASELINE" ]; then
-            echo "::error::DRC found new unconnected items above the baseline."
+          echo "Unconnected items: $unconnected"
+          if [ "$unconnected" -gt 0 ]; then
+            echo "::error::DRC found unconnected items."
             grep -E "Found [0-9]+ unconnected" reports/drc.rpt
             exit 1
           fi
-          if [ "$unconnected" -lt "$UNCONNECTED_BASELINE" ]; then
-            echo "::warning::Unconnected items are below the baseline; lower UNCONNECTED_BASELINE."
-          fi
 
       - name: Schematic render (only when the schematic changed)
-        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        if: (success() || failure()) && steps.checkout.outcome == 'success' && steps.board_changes.outputs.relevant != 'false'
         run: |
           set -euo pipefail
           base=""
@@ -170,7 +204,7 @@ jobs:
 
       - name: 3D renders
         # A failed ERC/DRC must not leave the published pictures stale.
-        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        if: (success() || failure()) && steps.checkout.outcome == 'success' && steps.board_changes.outputs.relevant != 'false'
         run: |
           set -euo pipefail
           # The board refers to a few vendor models by ${KICAD10_3DMODEL_DIR}/...
@@ -200,7 +234,7 @@ jobs:
           python3 tools/render_3d.py
 
       - name: Interactive BOM
-        if: (success() || failure()) && steps.checkout.outcome == 'success'
+        if: (success() || failure()) && steps.checkout.outcome == 'success' && steps.board_changes.outputs.relevant != 'false'
         run: |
           set -euo pipefail
           # actions/checkout stamps every file with the checkout time. The
@@ -212,11 +246,32 @@ jobs:
           else
             echo "::warning::Could not pin the board mtime from git; leaving it as-is."
           fi
-          plugin="$RUNNER_TEMP/ibom"
-          rm -rf "$plugin"
-          git init -q "$plugin"
-          git -C "$plugin" fetch -q --depth 1 https://github.com/openscopeproject/InteractiveHtmlBom.git 363d5df487cb7d9ed34d2e4b3288683835f00dce
-          git -C "$plugin" checkout -q FETCH_HEAD
+          # Clone InteractiveHtmlBom at the pinned commit once and keep it on
+          # the runner: one network fetch fewer per run is one fewer way for
+          # an otherwise-green run to fail. The directory is per repository
+          # and per pin, populated via a temp dir and an atomic move, so
+          # parallel runs cannot poison each other, and the pin is verified
+          # before use.
+          mkdir -p "$HOME/.cache/ibom/${GITHUB_REPOSITORY}"
+          plugin="$HOME/.cache/ibom/${GITHUB_REPOSITORY}/$IBOM_PIN"
+          if [ -d "$plugin/.git" ] && [ "$(git -C "$plugin" rev-parse HEAD 2>/dev/null || true)" = "$IBOM_PIN" ]; then
+            echo "Using the cached InteractiveHtmlBom clone at $IBOM_PIN."
+          else
+            tmp="$(mktemp -d "$HOME/.cache/ibom/${GITHUB_REPOSITORY}/.tmp-XXXXXX")"
+            git init -q "$tmp"
+            git -C "$tmp" fetch -q --depth 1 https://github.com/openscopeproject/InteractiveHtmlBom.git "$IBOM_PIN"
+            git -C "$tmp" checkout -q FETCH_HEAD
+            if mv -T "$tmp" "$plugin" 2>/dev/null; then
+              echo "Cached InteractiveHtmlBom at $IBOM_PIN."
+            else
+              rm -rf "$tmp"
+              echo "Another run populated the cache first; using it."
+            fi
+          fi
+          if [ "$(git -C "$plugin" rev-parse HEAD 2>/dev/null || true)" != "$IBOM_PIN" ]; then
+            echo "::error::The iBOM cache at $plugin is not at the pinned commit."
+            exit 1
+          fi
           INTERACTIVE_HTML_BOM_NO_DISPLAY=1 python3 "$plugin/InteractiveHtmlBom/generate_interactive_bom.py" \
             --no-browser --dest-dir BOM --name-format "$IBOM_NAME" "$BOARD_DIR/$BOARD.kicad_pcb"
 

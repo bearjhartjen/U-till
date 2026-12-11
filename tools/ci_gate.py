@@ -2,9 +2,8 @@
 """Gate for the board CI workflow (U-till).
 
 Checks that the workflow has the jobs and steps the board needs, then runs
-the same ERC and DRC the CI job runs. U-till is mid-layout, so known errors and
-unconnected pads are allowed up to the baselines; the gate fails only when a
-count rises above one. Reports go to a temp folder; only reports/gate.xml
+the same ERC and DRC the CI job runs. Zero tolerance: any ERC error, DRC error
+or unconnected item fails. Reports go to a temp folder; only reports/gate.xml
 (ignored) is written.
 """
 
@@ -23,9 +22,6 @@ WORKFLOW = ROOT / ".github" / "workflows" / "board-checks.yml"
 REPORT = ROOT / "reports" / "gate.xml"
 BOARD_DIR = ROOT / "HARDWARE" / "Kicadfiles" / "u-till"
 BOARD = "u-till"
-ERC_BASELINE = 0
-DRC_BASELINE = 499          # every "; error" line, including unconnected pads
-UNCONNECTED_BASELINE = 499
 
 CASES: list[tuple[str, bool, str, float]] = []
 
@@ -64,23 +60,7 @@ def check_workflow() -> None:
         case("the workflow is a mapping", False, repr(type(doc)))
         return
 
-    # Fix 4: baseline drift check
     env = doc.get("env") or {}
-    case(
-        "workflow env ERC_BASELINE matches module",
-        str(env.get("ERC_BASELINE")) == str(ERC_BASELINE),
-        f"wf={env.get('ERC_BASELINE')!r} module={ERC_BASELINE}",
-    )
-    case(
-        "workflow env DRC_BASELINE matches module",
-        str(env.get("DRC_BASELINE")) == str(DRC_BASELINE),
-        f"wf={env.get('DRC_BASELINE')!r} module={DRC_BASELINE}",
-    )
-    case(
-        "workflow env UNCONNECTED_BASELINE matches module",
-        str(env.get("UNCONNECTED_BASELINE")) == str(UNCONNECTED_BASELINE),
-        f"wf={env.get('UNCONNECTED_BASELINE')!r} module={UNCONNECTED_BASELINE}",
-    )
 
     jobs = doc.get("jobs") or {}
     board = jobs.get("board") or {}
@@ -119,9 +99,6 @@ def check_workflow() -> None:
         ("generate_interactive_bom.py", "the iBOM"),
         ("git push", "the artifact commit on a push"),
         ("x-access-token", "the artifact push is authenticated explicitly"),
-        ("ERC_BASELINE", "the ERC baseline"),
-        ("DRC_BASELINE", "the DRC baseline"),
-        ("UNCONNECTED_BASELINE", "the unconnected baseline"),
     ):
         case(f"the workflow runs {name}", command in steps, command)
 
@@ -160,6 +137,60 @@ def check_workflow() -> None:
         "fork-check" in jobs,
     )
 
+    # The board-relevance gate: docs-only pushes skip the KiCad pipeline, but
+    # only when the base is provably usable, nothing board-relevant changed,
+    # and the committed artifacts exist. Everything else runs everything.
+    gate = next((s for s in board.get("steps") or [] if s.get("id") == "board_changes"), {})
+    gate_run = str(gate.get("run") or "")
+    case(
+        "the relevance gate fails open on an unusable base",
+        "cat-file -e" in gate_run and "${base//0/}" in gate_run and "relevant=true" in gate_run,
+        gate_run[:60],
+    )
+    case(
+        "the relevance gate fails open when the diff cannot run",
+        "if ! changed=$(git diff --name-only" in gate_run,
+    )
+    case(
+        "the relevance gate diffs the board sources, tools and workflow",
+        "HARDWARE" in gate_run and "tools" in gate_run
+        and ".github/workflows/board-checks.yml" in gate_run,
+    )
+    case(
+        "the skip requires the committed artifacts to exist",
+        "Build/Schematic_$BOARD.pdf" in gate_run
+        and "$TOP_RENDER" in gate_run
+        and "$IBOM_NAME.html" in gate_run,
+    )
+    for needle, name in (
+        ("kicad-cli sch erc", "ERC"),
+        ("kicad-cli pcb drc", "DRC"),
+        ("kicad-cli sch export pdf", "the schematic render"),
+        ("tools/render_3d.py", "the 3D renders"),
+        ("generate_interactive_bom.py", "the iBOM"),
+    ):
+        step = next((s for s in board.get("steps") or [] if needle in str(s.get("run") or "")), {})
+        case(
+            f"{name} is skipped only when nothing board-relevant changed",
+            "steps.board_changes.outputs.relevant != 'false'" in str(step.get("if") or ""),
+            str(step.get("if") or ""),
+        )
+    commit = next(
+        (s for s in board.get("steps") or [] if "git add -- Images" in str(s.get("run") or "")), {}
+    )
+    case(
+        "the artifact commit step never skips",
+        "board_changes" not in str(commit.get("if") or ""),
+    )
+    ibom = next(
+        (s for s in board.get("steps") or [] if "generate_interactive_bom.py" in str(s.get("run") or "")), {}
+    )
+    ibom_run = str(ibom.get("run") or "")
+    case(
+        "the iBOM clone is cached on the runner and verified against the pin",
+        "IBOM_PIN" in str(env) and "$HOME/.cache" in ibom_run and "rev-parse HEAD" in ibom_run,
+    )
+
 
 def check_reports() -> None:
     with tempfile.TemporaryDirectory(prefix="board-gate-") as tmp:
@@ -181,9 +212,9 @@ def check_reports() -> None:
         case("ERC runs", code == 0 and "ERC report" in text, output.strip()[-300:], seconds)
         errors = [line for line in text.splitlines() if "; error" in line]
         case(
-            "ERC has no new errors above the baseline",
-            len(errors) <= ERC_BASELINE,
-            f"{len(errors)} error(s), baseline {ERC_BASELINE}",
+            "ERC has no errors",
+            not errors,
+            f"{len(errors)} error(s)",
         )
 
         drc = tmp_path / "drc.rpt"
@@ -203,14 +234,14 @@ def check_reports() -> None:
         case("DRC runs", code == 0 and "Drc report" in text, output.strip()[-300:], seconds)
         errors = [line for line in text.splitlines() if "; error" in line]
         case(
-            "DRC has no new errors above the baseline",
-            len(errors) <= DRC_BASELINE,
-            f"{len(errors)} error(s), baseline {DRC_BASELINE}",
+            "DRC has no errors",
+            not errors,
+            f"{len(errors)} error(s)",
         )
         match = re.search(r"Found (\d+) unconnected", text)
         unconnected = int(match.group(1)) if match else None
         case("the DRC report has an unconnected count", unconnected is not None, "no 'Found N unconnected' line")
-        case("DRC has no new unconnected items above the baseline", unconnected is not None and unconnected <= UNCONNECTED_BASELINE, f"{unconnected} unconnected, baseline {UNCONNECTED_BASELINE}")
+        case("DRC has no unconnected items", unconnected == 0, f"{unconnected} unconnected")
 
 
 def write_report() -> int:
